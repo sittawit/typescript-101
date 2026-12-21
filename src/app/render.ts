@@ -40,13 +40,13 @@ function renderHome(): string {
       <div class="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:py-24">
         <div>
           <p class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-brand-100"><span class="size-2 rounded-full bg-success"></span>Practical TypeScript Learning Path</p>
-          <h1 class="max-w-3xl text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl">เปลี่ยนพื้นฐาน JavaScript<br />ให้เป็น <span class="text-brand-100">TypeScript</span> ที่ใช้งานจริง</h1>
-          <p class="mt-6 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">หลักสูตรภาษาไทยสำหรับผู้มีพื้นฐาน HTML, CSS และ JavaScript เรียนรู้ Type System, DOM, API, Testing และสร้างเว็บไซต์จริงด้วย VS Code</p>
+          <h1 class="max-w-3xl text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl">เริ่มจาก <span class="text-brand-100">HTML & CSS</span><br />แล้วต่อยอดสู่ TypeScript</h1>
+          <p class="mt-6 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">หลักสูตรภาษาไทย 12 สัปดาห์ เริ่มจาก HTML/CSS พื้นฐาน ต่อด้วย TypeScript, Design System, Tailwind, API และสร้างผลงานจริงด้วย VS Code</p>
           <div class="mt-9 flex flex-wrap gap-3">
             <a href="/modules" class="rounded-lg bg-brand-500 px-6 py-3 font-semibold text-white transition hover:bg-brand-600">เข้าสู่บทเรียน</a>
-            <a href="/modules/javascript-to-typescript" class="rounded-lg border border-white/20 px-6 py-3 font-semibold text-white transition hover:bg-white/10">เริ่ม Module 01</a>
+            <a href="/modules/html-css-foundations" class="rounded-lg border border-white/20 px-6 py-3 font-semibold text-white transition hover:bg-white/10">เริ่มสัปดาห์ที่ 1</a>
           </div>
-          <div class="mt-12 flex flex-wrap gap-x-8 gap-y-4 text-sm text-white/70"><span>10 Modules</span><span>8–12 สัปดาห์</span><span>VS Code Labs</span></div>
+          <div class="mt-12 flex flex-wrap gap-x-8 gap-y-4 text-sm text-white/70"><span>12 Modules</span><span>12 สัปดาห์</span><span>VS Code Labs</span></div>
         </div>
         <div class="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-2xl backdrop-blur">
           <div class="flex items-center justify-between border-b border-white/10 pb-4"><div class="flex items-center gap-2"><span class="size-3 rounded-full bg-rose-400"></span><span class="size-3 rounded-full bg-amber-300"></span><span class="size-3 rounded-full bg-success"></span></div><span class="font-mono text-xs text-white/50">student.ts</span></div>
@@ -71,9 +71,9 @@ function renderHome(): string {
       <article class="rounded-xl border border-line bg-surface p-6"><p class="font-mono text-sm font-semibold text-brand-600">03 / BUILD</p><h2 class="mt-3 text-lg font-semibold">สร้างผลงานจริง</h2><p class="mt-2 text-sm leading-6 text-muted">ต่อยอดความรู้เป็น Mini Projects และ Capstone Project</p></article>
     </section>
     <section class="mx-auto max-w-7xl px-5 pb-16 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="font-mono text-xs font-semibold tracking-widest text-brand-600">START LEARNING</p><h2 class="mt-2 text-2xl font-bold text-ink-950">เริ่มเรียนจาก Module 01</h2><p class="mt-2 text-sm leading-7 text-muted">ปูพื้นฐานการเปลี่ยนจาก JavaScript ไปสู่ TypeScript อย่างเป็นระบบ</p></div><a href="/modules" class="text-sm font-semibold text-brand-600 hover:text-brand-700">ดูทุก Module →</a></div>
-      <a href="/modules/javascript-to-typescript" class="mt-6 flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 transition hover:border-brand-500/50 hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
-        <div><span class="font-mono text-xs font-semibold text-brand-600">MODULE 01 · พร้อมเรียน</span><h3 class="mt-2 text-xl font-semibold text-ink-950">JavaScript to TypeScript</h3><p class="mt-2 text-sm leading-7 text-muted">4 บทเรียน · ประมาณ 1 สัปดาห์</p></div><span class="inline-flex rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white">เข้าสู่ Module →</span>
+      <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="font-mono text-xs font-semibold tracking-widest text-brand-600">START LEARNING</p><h2 class="mt-2 text-2xl font-bold text-ink-950">เริ่มเรียนสัปดาห์ที่ 1</h2><p class="mt-2 text-sm leading-7 text-muted">เริ่มจาก HTML และ CSS ก่อนต่อยอดสู่ TypeScript และการสร้างเว็บแอปพลิเคชัน</p></div><a href="/modules" class="text-sm font-semibold text-brand-600 hover:text-brand-700">ดูทุกสัปดาห์ →</a></div>
+      <a href="/modules/html-css-foundations" class="mt-6 flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 transition hover:border-brand-500/50 hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
+        <div><span class="font-mono text-xs font-semibold text-brand-600">WEEK 01 · พร้อมเรียน</span><h3 class="mt-2 text-xl font-semibold text-ink-950">HTML & CSS Foundations</h3><p class="mt-2 text-sm leading-7 text-muted">4 บทเรียน · สัปดาห์ที่ 1</p></div><span class="inline-flex rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white">เข้าสู่สัปดาห์ที่ 1 →</span>
       </a>
     </section>
   `;

@@ -1,12 +1,12 @@
 # TypeScript 101 — Project Instructions
 
 ## Project purpose
-Thai-first TypeScript learning website and local VS Code practical labs for learners who already know HTML, CSS, and basic JavaScript. Target duration: 8–12 weeks.
+Thai-first TypeScript learning website and local VS Code practical labs for learners who already know HTML, CSS, and basic JavaScript. Target duration: 12 weeks.
 
 ## Approved product scope
 - Learning website: curriculum, modules, lessons, examples, exercises, quizzes, learning path, and project briefs.
 - Practical labs are completed locally in VS Code; no browser code execution in the MVP.
-- Ten curriculum modules and the four mini-projects plus capstone are defined in the approved project plan.
+- The approved curriculum has 12 sequential weeks, four mini-projects plus one capstone, with CSS foundations taught before Tailwind.
 - MVP excludes accounts, authentication, cloud progress sync, online submission/grading, browser playground, and backend services.
 - Do not add excluded features without explicit approval.
 
@@ -24,7 +24,7 @@ Thai-first TypeScript learning website and local VS Code practical labs for lear
 
 ## Content and teaching conventions
 - Main instructional language: Thai. Keep standard English technical terms alongside Thai explanations.
-- Teach from the learner's existing HTML/CSS/JavaScript knowledge; do not restart from absolute beginner web basics.
+- Teach HTML/CSS foundations in Weeks 1–3, then build on the learner's basic JavaScript knowledge; Tailwind is introduced only after normal CSS and Design System foundations.
 - Every lesson should include objectives, prerequisites, concept explanation, syntax/examples, guided practice, common mistakes, exercises, challenge, quiz, and summary.
 - Examples must explain both correct usage and common TypeScript errors.
 - Practical work is performed in VS Code on the learner's machine.
@@ -38,10 +38,12 @@ Thai-first TypeScript learning website and local VS Code practical labs for lear
 - Do not publish, deploy, or commit unless explicitly requested.
 
 ## User trust and violation ledger
-- Current Violation Counter: 5 confirmed incidents as of 2026-12-21.
+- Current Violation Counter: 6 confirmed incidents as of 2026-12-21.
 - Incident #1 (2026-12-19): Claimed Design System code-block examples were fixed/verified although CSS Variables and HTML + Tailwind examples remained unaddressed.
 - Incidents #2–#3: Acknowledged by the user; detailed descriptions are unavailable. Do not invent them.
 - Incident #4 (2026-12-21): User asked for drafting new article content only; assistant changed project-level article content / treated drafting as permission to publish without asking.
 - Incident #5 (2026-12-21): Reported TypeScript-101 router edits as applied although the Serena edit and shell fallback both failed; no source changes from that attempt were applied.
 - Before each project task, consult this ledger and relevant Serena project memory. Preserve the counter and known incident topics; never claim historical details not available.
 - For any action beyond explicit scope, especially publication, deployment, or commit, obtain separate approval.
+
+- Incident #6 (2026-12-21): User asked to add CSS foundations to the existing TypeScript-101 curriculum; I incorrectly created a separate curriculum-v2 folder instead of integrating into the existing learner-facing site. The separate folder was later removed and its Week 01 lessons integrated into src/content/lessons/.

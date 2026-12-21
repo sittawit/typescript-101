@@ -1,194 +1,30 @@
-export interface LessonSummary {
-  slug: string;
-  title: string;
-  duration: string;
-  description: string;
-}
-
+export interface LessonSummary { slug: string; title: string; duration: string; description: string; }
 export interface CourseModule {
-  number: number;
-  slug: string;
-  title: string;
-  description: string;
-  duration: string;
-  status: 'available' | 'upcoming';
-  outcomes: string[];
-  lessons: LessonSummary[];
+ number: number; slug: string; title: string; description: string; duration: string;
+ status: 'available' | 'upcoming'; outcomes: string[]; lessons: LessonSummary[];
 }
-
-export const courseModules: CourseModule[] = [
-  {
-    number: 1,
-    slug: 'javascript-to-typescript',
-    title: 'JavaScript to TypeScript',
-    description: 'เชื่อมโยงความรู้ JavaScript เดิมเข้ากับ TypeScript เข้าใจบทบาทของ Type Checker และเริ่มเปลี่ยนโค้ด JavaScript ให้ปลอดภัยขึ้น',
-    duration: 'ประมาณ 1 สัปดาห์',
-    status: 'available',
-    outcomes: [
-      'อธิบายความแตกต่างระหว่าง JavaScript และ TypeScript ได้',
-      'แยก Type Checking, Runtime Validation และ Runtime Error ได้',
-      'เข้าใจขั้นตอน Type Checking และ Compilation',
-      'ใช้ Type Inference และ Type Annotation ได้',
-      'กำหนด Function Types และ Interface ได้',
-      'แปลงฟังก์ชัน JavaScript เป็น TypeScript และแก้ Diagnostic ได้',
-    ],
-    lessons: [
-      { slug: '01-01-why-typescript', title: 'ทำไมต้องใช้ TypeScript', duration: '35 นาที', description: 'เข้าใจปัญหาที่ TypeScript ช่วยแก้และสิ่งที่ TypeScript ไม่ได้ทำ' },
-      { slug: '01-02-typescript-workflow', title: 'รู้จัก TypeScript Workflow', duration: '40 นาที', description: 'Compiler, Type Checker และการทำงานร่วมกับ JavaScript' },
-      { slug: '01-03-inference-and-annotations', title: 'Type Inference และ Type Annotations', duration: '45 นาที', description: 'ให้ TypeScript อนุมาน Type หรือระบุ Type เองเมื่อจำเป็น' },
-      { slug: '01-04-convert-javascript', title: 'Workshop: เปลี่ยน JavaScript เป็น TypeScript', duration: '60 นาที', description: 'ฝึกแปลงฟังก์ชันและข้อมูลจาก JavaScript เดิม' },
-    ],
-  },
-  {
-    number: 2, slug: 'type-system-fundamentals', title: 'Type System Fundamentals',
-    description: 'Primitive, Literal, Array, Object, Union Types และ Type Narrowing',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'เลือก Primitive และ Literal Types ได้',
-      'กำหนด Type ให้ Array และ Object ได้',
-      'ใช้ Union และ Type Narrowing ได้',
-    ],
-    lessons: [
-      { slug: '02-01-primitive-types', title: 'Primitive Types และ Literal Types', duration: '35 นาที', description: 'กำหนด string, number, boolean และจำกัดค่าด้วย Literal Union' },
-      { slug: '02-02-arrays-objects', title: 'Arrays และ Object Types', duration: '40 นาที', description: 'กำหนดโครงสร้างข้อมูลด้วย Array, Object และ Optional Properties' },
-      { slug: '02-03-union-narrowing', title: 'Union Types และ Type Narrowing', duration: '45 นาที', description: 'รองรับหลาย Type ด้วย typeof, in และ Discriminated Union' },
-    ],
-  },
-  {
-    number: 3, slug: 'functions-and-advanced-types', title: 'Functions & Advanced Types',
-    description: 'Function Types, Interface, Type Alias, Generics และ Utility Types',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'กำหนด Function และ Callback Types ได้',
-      'เลือก Interface และ Type Alias ได้',
-      'สร้าง Generic Function และใช้ Utility Types ได้',
-    ],
-    lessons: [
-      { slug: '03-01-function-types-callbacks', title: 'Function Types และ Callback', duration: '40 นาที', description: 'กำหนด Function Contract, Optional Parameters และ Callback Types' },
-      { slug: '03-02-interfaces-type-aliases', title: 'Interface และ Type Alias', duration: '40 นาที', description: 'ใช้ Interface, extends, Union และ Type Composition' },
-      { slug: '03-03-generics-utility-types', title: 'Generics และ Utility Types', duration: '50 นาที', description: 'รักษาความสัมพันธ์ของ Type ด้วย Generic และปรับ Type ด้วย Partial, Pick, Omit, Record' },
-    ],
-  },
-  {
-    number: 4, slug: 'dom-manipulation-events', title: 'DOM Manipulation & Events',
-    description: 'เลือก DOM Types, จัดการ null, Events และสร้าง UI ด้วย DOM APIs',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'เลือก Element Types และตรวจ null ได้',
-      'จัดการ Event Types ได้',
-      'สร้างและอัปเดต DOM อย่างปลอดภัยได้',
-    ],
-    lessons: [
-      { slug: '04-01-selecting-dom-elements', title: 'เลือก DOM Elements และ Null Safety', duration: '40 นาที', description: 'querySelector, HTMLElement และการจัดการ null' },
-      { slug: '04-02-events-and-event-target', title: 'Events และ EventTarget', duration: '45 นาที', description: 'addEventListener, currentTarget และ Type Narrowing' },
-      { slug: '04-03-rendering-dom-safely', title: 'สร้างและอัปเดต DOM อย่างปลอดภัย', duration: '45 นาที', description: 'createElement, append, replaceChildren และ textContent' },
-    ],
-  },
-  {
-    number: 5, slug: 'forms-and-validation', title: 'Forms & Validation',
-    description: 'อ่าน FormData, ตรวจสอบข้อมูล และสร้าง Feedback ที่เข้าถึงได้',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'อ่าน FormData และ Input Types ได้',
-      'สร้าง Validation Rules ได้',
-      'แสดง Error Feedback ที่เข้าถึงได้',
-    ],
-    lessons: [
-      { slug: '05-01-form-elements-formdata', title: 'Form Elements และ FormData', duration: '40 นาที', description: 'Submit Event, preventDefault, FormData และแปลงค่าดิบ' },
-      { slug: '05-02-validation-rules', title: 'Validation Rules และ Error Types', duration: '45 นาที', description: 'Required, Length, Email, Range และ Validation Result' },
-      { slug: '05-03-accessible-form-feedback', title: 'Error Feedback และ Accessibility', duration: '40 นาที', description: 'aria-invalid, aria-describedby, live region และ focus management' },
-    ],
-  },
-  {
-    number: 6, slug: 'modules-and-project-structure', title: 'Modules & Project Structure',
-    description: 'ES Modules, Import/Export, Separation of Concerns และ npm Scripts',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'ใช้ Named และ Default Exports ได้',
-      'จัดโครงสร้างตาม Responsibility ได้',
-      'แยก Domain Logic ออกจาก UI ได้',
-    ],
-    lessons: [
-      { slug: '06-01-es-modules-import-export', title: 'ES Modules: Import และ Export', duration: '40 นาที', description: 'Named Export, Type-only Import และ Module Boundaries' },
-      { slug: '06-02-project-structure', title: 'Project Structure และ Separation of Concerns', duration: '45 นาที', description: 'แยก Domain, Services, Features และ UI ตามหน้าที่' },
-      { slug: '06-03-configuration-build-scripts', title: 'Configuration และ npm Scripts', duration: '40 นาที', description: 'tsconfig, Vite Config, Scripts และ Frontend Environment Variables' },
-    ],
-  },
-  {
-    number: 7, slug: 'asynchronous-typescript', title: 'Asynchronous TypeScript',
-    description: 'Promise, Async/Await, Error Handling, Loading และ Cancellation',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'อธิบาย Promise<T> ได้',
-      'ใช้ Async/Await และ Error Handling ได้',
-      'จัดการ Cancellation และ Race Conditions ได้',
-    ],
-    lessons: [
-      { slug: '07-01-promises-and-types', title: 'Promise และ Generic Promise', duration: '40 นาที', description: 'Promise States, Generic Promise และ Rejection' },
-      { slug: '07-02-async-await-errors', title: 'Async/Await และ Error Handling', duration: '45 นาที', description: 'await, try/catch, unknown Error และ Promise.all' },
-      { slug: '07-03-async-ui-cancellation', title: 'Loading State และ Request Cancellation', duration: '40 นาที', description: 'AbortController, Race Conditions และ Stale Responses' },
-    ],
-  },
-  {
-    number: 8, slug: 'rest-api-data-management', title: 'REST API & Data Management',
-    description: 'Fetch, HTTP, JSON Runtime Validation และ Data States',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'ใช้ Fetch และตรวจ HTTP Status ได้',
-      'Validate JSON ด้วย Type Guards ได้',
-      'จัดการ Loading, Error, Empty และ Success ได้',
-    ],
-    lessons: [
-      { slug: '08-01-http-fetch-rest', title: 'HTTP และ Fetch API', duration: '40 นาที', description: 'HTTP Methods, Headers, Status Codes และ Response' },
-      { slug: '08-02-json-runtime-validation', title: 'JSON และ Runtime Validation', duration: '45 นาที', description: 'unknown, Type Guards และการตรวจข้อมูลจากภายนอก' },
-      { slug: '08-03-api-ui-data-states', title: 'API Data States และ Data Mapping', duration: '45 นาที', description: 'Loading, Error, Empty, Success และ DTO Mapping' },
-    ],
-  },
-  {
-    number: 9, slug: 'architecture-and-testing', title: 'Architecture & Testing',
-    description: 'Application State, LocalStorage, Unit Tests และ Debugging',
-    duration: 'ประมาณ 1 สัปดาห์', status: 'available',
-    outcomes: [
-      'ออกแบบ State Transitions ได้',
-      'Validate LocalStorage ได้',
-      'เขียน Unit Tests และ Debug ได้',
-    ],
-    lessons: [
-      { slug: '09-01-application-state', title: 'Application State และ State Transitions', duration: '40 นาที', description: 'Single Source of Truth, Immutable Updates และ Reducer' },
-      { slug: '09-02-localstorage-persistence', title: 'LocalStorage และ Persistence', duration: '40 นาที', description: 'Storage API, JSON Parse, Runtime Validation และ Versioning' },
-      { slug: '09-03-unit-testing-debugging', title: 'Unit Testing และ Debugging', duration: '45 นาที', description: 'Arrange-Act-Assert, Edge Cases, Breakpoints และ Regression' },
-    ],
-  },
-  {
-    number: 10, slug: 'production-and-capstone', title: 'Production & Capstone',
-    description: 'Production Build, Environment, Deployment และ Final Project',
-    duration: 'ประมาณ 1–2 สัปดาห์', status: 'available',
-    outcomes: [
-      'สร้าง Quality Gate และ Production Build ได้',
-      'เตรียม Environment และ Deployment อย่างปลอดภัยได้',
-      'วางแผน พัฒนา ทดสอบ และนำเสนอ Capstone ได้',
-    ],
-    lessons: [
-      { slug: '10-01-production-build-quality', title: 'Production Build และ Quality Gate', duration: '40 นาที', description: 'Type Check, Lint, Tests, Build และ Bundle Inspection' },
-      { slug: '10-02-environment-deployment-security', title: 'Environment, Deployment และ Security', duration: '45 นาที', description: 'Vite Environment Variables, Static Hosting, HTTPS และ Client Security' },
-      { slug: '10-03-capstone-planning-delivery', title: 'Capstone: Plan, Build & Deliver', duration: '60 นาที', description: 'Requirement, User Stories, Data Model, Test Plan, Demo และ Handover' },
-    ],
-  },
+const lesson = (slug: string, title: string, duration: string, description: string): LessonSummary => ({ slug, title, duration, description });
+const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
+{slug:'html-css-foundations',title:'HTML & CSS Foundations',description:'ทบทวนโครงสร้าง HTML และเริ่ม CSS จากพื้นฐาน ตั้งแต่ selectors, specificity, cascade และ inheritance',status:'available',outcomes:['จัดโครงสร้าง HTML เชิงความหมายได้','เขียนและเชื่อม external CSS ได้','เข้าใจ selector, specificity, cascade และ inheritance','สร้างหน้า Profile Card ด้วย HTML/CSS ได้'],lessons:[lesson('01-01-html-structure','HTML Structure และ Semantic Elements','40 นาที','จัดโครงสร้างเอกสารและเลือก semantic elements'),lesson('01-02-css-introduction','Introduction to CSS','45 นาที','CSS rules, selectors, properties และ external stylesheet'),lesson('01-03-css-selectors-specificity','CSS Selectors และ Specificity','50 นาที','เลือก element ด้วย selectors และเข้าใจ specificity'),lesson('01-04-css-cascade-inheritance','Cascade, Inheritance และ CSS Best Practices','45 นาที','ลำดับ cascade, inheritance และการจัดระเบียบ CSS')]},
+{slug:'css-styling-box-model',title:'CSS Styling & Box Model',description:'เข้าใจขนาดกล่อง ระยะห่าง หน่วย CSS และ typography',status:'available',outcomes:['อธิบาย Box Model และ box-sizing ได้','เลือกหน่วยและ sizing constraints ได้','สร้าง typography และ visual hierarchy ได้'],lessons:[lesson('02-01-css-box-model','CSS Box Model และการจัดระยะ','45 นาที','Content, Padding, Border, Margin และ box-sizing'),lesson('02-02-css-sizing-units','CSS Units, Sizing และ Constraints','45 นาที','rem, %, viewport units, min(), max(), clamp()'),lesson('02-03-css-typography-visual-style','Typography, Color และ Visual Styling','50 นาที','ลำดับชั้นตัวอักษร สี contrast และ visual hierarchy')]},
+{slug:'css-layout-responsive',title:'CSS Layout & Responsive Design',description:'สร้าง layout ด้วย Flexbox และ Grid พร้อมออกแบบ mobile-first',status:'available',outcomes:['เลือกใช้ Flexbox และ Grid ได้','สร้าง responsive layout แบบ mobile-first ได้','ตรวจสอบ overflow และ usability ได้'],lessons:[lesson('03-01-css-flexbox','Flexbox สำหรับการจัด Layout','50 นาที','Main axis, cross axis, alignment และ gap'),lesson('03-02-css-grid','CSS Grid สำหรับ Layout สองมิติ','50 นาที','Grid tracks, fr, minmax() และ auto-fit'),lesson('03-03-responsive-design','Responsive Design และ Media Queries','50 นาที','Mobile-first, breakpoints และ accessibility')]},
+{slug:'javascript-to-typescript',title:'JavaScript Review & TypeScript Introduction',description:'เชื่อม JavaScript เดิมเข้ากับ TypeScript เข้าใจ Type Checker และ workflow',status:'available',outcomes:['ทบทวน JavaScript ที่จำเป็นได้','อธิบาย Type Checking และ Compilation ได้','ใช้ Type Inference และ Annotation ได้','แปลง JavaScript เป็น TypeScript ได้'],lessons:[lesson('javascript-review-01','ทบทวน JavaScript Core Syntax','35 นาที','ทบทวน variables, functions, arrays, objects และ modules'),lesson('01-01-why-typescript','ทำไมต้องใช้ TypeScript','35 นาที','ปัญหาที่ TypeScript ช่วยแก้'),lesson('01-02-typescript-workflow','รู้จัก TypeScript Workflow','40 นาที','Compiler, Type Checker และ JavaScript'),lesson('01-03-inference-and-annotations','Type Inference และ Type Annotations','45 นาที','อนุมาน Type หรือระบุ Type เอง'),lesson('01-04-convert-javascript','Workshop: เปลี่ยน JavaScript เป็น TypeScript','60 นาที','แปลงฟังก์ชันและข้อมูลจาก JavaScript')]},
+{slug:'type-system-fundamentals',title:'Type System Fundamentals',description:'Primitive, Literal, Array, Object, Union Types และ Type Narrowing',status:'available',outcomes:['เลือก Primitive และ Literal Types ได้','กำหนด Type ให้ Array และ Object ได้','ใช้ Union และ Type Narrowing ได้'],lessons:[lesson('02-01-primitive-types','Primitive Types และ Literal Types','35 นาที','string, number, boolean และ Literal Union'),lesson('02-02-arrays-objects','Arrays และ Object Types','40 นาที','Array, Object และ Optional Properties'),lesson('02-03-union-narrowing','Union Types และ Type Narrowing','45 นาที','typeof, in และ Discriminated Union')]},
+{slug:'functions-and-advanced-types',title:'Functions & Advanced Types',description:'Function Types, Interface, Type Alias, Generics และ Utility Types',status:'available',outcomes:['กำหนด Function และ Callback Types ได้','เลือก Interface และ Type Alias ได้','ใช้ Generics และ Utility Types ได้'],lessons:[lesson('03-01-function-types-callbacks','Function Types และ Callback','40 นาที','Function Contract และ Callback Types'),lesson('03-02-interfaces-type-aliases','Interface และ Type Alias','40 นาที','Interface, extends, Union และ Composition'),lesson('03-03-generics-utility-types','Generics และ Utility Types','50 นาที','Generic, Partial, Pick, Omit และ Record')]},
+{slug:'dom-events-forms',title:'DOM, Events & Forms',description:'เลือก DOM Types, จัดการ Events, สร้าง UI และตรวจสอบ Form data',status:'available',outcomes:['เลือก DOM Elements และตรวจ null ได้','จัดการ Event Types ได้','สร้าง DOM อย่างปลอดภัยได้','อ่าน FormData และสร้าง validation ได้'],lessons:[lesson('04-01-selecting-dom-elements','เลือก DOM Elements และ Null Safety','40 นาที','querySelector และ null'),lesson('04-02-events-and-event-target','Events และ EventTarget','45 นาที','addEventListener และ Type Narrowing'),lesson('04-03-rendering-dom-safely','สร้างและอัปเดต DOM อย่างปลอดภัย','45 นาที','createElement และ textContent'),lesson('05-01-form-elements-formdata','Form Elements และ FormData','40 นาที','Submit Event และ FormData'),lesson('05-02-validation-rules','Validation Rules และ Error Types','45 นาที','Validation Rules และ Results'),lesson('05-03-accessible-form-feedback','Error Feedback และ Accessibility','40 นาที','ARIA, live region และ focus management')]},
+{slug:'modules-and-component-architecture',title:'Modules & Component Architecture',description:'จัดโครงสร้างโปรเจกต์ด้วย ES Modules แยกความรับผิดชอบและ component boundaries',status:'available',outcomes:['ใช้ Import และ Export ได้','จัดโครงสร้างตาม Responsibility ได้','แยก Domain Logic ออกจาก UI ได้'],lessons:[lesson('06-01-es-modules-import-export','ES Modules: Import และ Export','40 นาที','Named Export และ Module Boundaries'),lesson('06-02-project-structure','Project Structure และ Separation of Concerns','45 นาที','แยก Domain, Services, Features และ UI'),lesson('06-03-configuration-build-scripts','Configuration และ npm Scripts','40 นาที','tsconfig, Vite และ Scripts')]},
+{slug:'design-system-fundamentals',title:'Design System Fundamentals',description:'วางหลักการออกแบบ สร้าง Design Tokens และจัดระเบียบ CSS architecture',status:'available',outcomes:['อธิบายองค์ประกอบ Design System ได้','ออกแบบ primitive และ semantic tokens ได้','จัด CSS layers และ component styles ได้'],lessons:[lesson('design-system-01-principles','Design System คืออะไร','45 นาที','Principles, tokens, components และ guidelines'),lesson('design-system-02-css-variables-tokens','Design Tokens และ CSS Custom Properties','50 นาที','Primitive/semantic tokens และ theme switching'),lesson('design-system-03-css-architecture','CSS Architecture และ Component Styling','50 นาที','Base, layout, components และ cascade layers')]},
+{slug:'component-library-tailwind',title:'Component Library & Tailwind CSS',description:'นำ CSS ที่เข้าใจแล้วมาใช้กับ Tailwind สร้าง component patterns และ responsive UI',status:'available',outcomes:['อธิบาย utility-first ได้','แปลง CSS เป็น utilities ได้','สร้าง component patterns ได้','ใช้ responsive variants และ tokens ได้'],lessons:[lesson('tailwind-01-utility-first','แนวคิด Utility-first และ Tailwind CSS','50 นาที','แปลง CSS declarations เป็น utility classes'),lesson('tailwind-02-components-and-patterns','สร้าง Component Patterns ด้วย Tailwind','50 นาที','Button, Card, Form field และ variants'),lesson('tailwind-03-responsive-design-system','Tailwind Responsive, States และ Design System','50 นาที','Responsive/state variants, tokens และ accessibility')]},
+{slug:'api-quality-security',title:'API, Quality & Security',description:'ทำงาน asynchronous เชื่อม REST API ตรวจข้อมูล ทดสอบและ debug แอปพลิเคชัน',status:'available',outcomes:['ใช้ Promise และ Async/Await ได้','เรียก API และตรวจ HTTP status ได้','validate JSON runtime ได้','เขียน Unit Tests และ debug ได้'],lessons:[lesson('07-01-promises-and-types','Promise และ Generic Promise','40 นาที','Promise States และ Rejection'),lesson('07-02-async-await-errors','Async/Await และ Error Handling','45 นาที','try/catch และ unknown Error'),lesson('07-03-async-ui-cancellation','Loading State และ Request Cancellation','40 นาที','AbortController และ Race Conditions'),lesson('08-01-http-fetch-rest','HTTP และ Fetch API','40 นาที','HTTP Methods, Status Codes และ Response'),lesson('08-02-json-runtime-validation','JSON และ Runtime Validation','45 นาที','unknown และ Type Guards'),lesson('08-03-api-ui-data-states','API Data States และ Data Mapping','45 นาที','Loading, Error, Empty และ Success'),lesson('09-01-application-state','Application State และ State Transitions','40 นาที','Single Source of Truth และ Reducer'),lesson('09-02-localstorage-persistence','LocalStorage และ Persistence','40 นาที','Storage API และ Runtime Validation'),lesson('09-03-unit-testing-debugging','Unit Testing และ Debugging','45 นาที','Arrange-Act-Assert และ Regression')]},
+{slug:'production-and-capstone',title:'Production & Capstone',description:'ตรวจคุณภาพ สร้าง production build เตรียม deployment และส่งมอบ Capstone Project',status:'available',outcomes:['สร้าง Quality Gate และ Production Build ได้','เตรียม Environment และ Deployment ได้','วางแผน พัฒนา ทดสอบ และนำเสนอ Capstone ได้'],lessons:[lesson('10-01-production-build-quality','Production Build และ Quality Gate','40 นาที','Type Check, Lint, Tests และ Build'),lesson('10-02-environment-deployment-security','Environment, Deployment และ Security','45 นาที','Environment Variables, Static Hosting และ HTTPS'),lesson('10-03-capstone-planning-delivery','Capstone: Plan, Build & Deliver','60 นาที','Requirement, Test Plan, Demo และ Handover')]}
 ];
-
-export function findModuleBySlug(slug: string): CourseModule | undefined {
-  return courseModules.find((courseModule) => courseModule.slug === slug);
-}
-
+export const courseModules: CourseModule[] = modules.map((item, index) => ({ ...item, number: index + 1, duration: 'สัปดาห์ที่ ' + (index + 1) }));
+export function findModuleBySlug(slug: string): CourseModule | undefined { return courseModules.find((item) => item.slug === slug); }
 export function findLesson(slug: string): { courseModule: CourseModule; lesson: LessonSummary; index: number } | undefined {
-  for (const courseModule of courseModules) {
-    const index = courseModule.lessons.findIndex((lesson) => lesson.slug === slug);
-    const lesson = courseModule.lessons[index];
-
-    if (lesson) {
-      return { courseModule, lesson, index };
-    }
-  }
-
-  return undefined;
+ for (const courseModule of courseModules) {
+  const index = courseModule.lessons.findIndex((item) => item.slug === slug);
+  const lessonItem = courseModule.lessons[index];
+  if (lessonItem) return { courseModule, lesson: lessonItem, index };
+ }
+ return undefined;
 }

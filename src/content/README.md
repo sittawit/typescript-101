@@ -1,12 +1,14 @@
 # Learning Content
 
-Store lesson and curriculum content as Markdown. Keep instructional content independent from the website presentation layer.
+เนื้อหาสำหรับผู้เรียนถูกเก็บเป็น Markdown และแยกจาก presentation layer ของเว็บไซต์
 
-Planned content areas:
-- modules/
-- lessons/
-- exercises/
-- quizzes/
-- projects/
+- CURRICULUM.md — ภาพรวมหลักสูตร 12 สัปดาห์และลำดับการเรียน
+- ASSESSMENT.md — น้ำหนักและหลักเกณฑ์การประเมิน
+- modules/ — ข้อมูลอ้างอิงหลักสูตรสำหรับผู้ดูแลเนื้อหา
+- lessons/ — บทเรียนที่เว็บไซต์โหลดและแสดงผลจริง
+- exercises/ — แนวทางแบบฝึกหัด
+- quizzes/ — แนวทางแบบทดสอบ
+- projects/ — project briefs และ acceptance criteria
+- instructors/ — คู่มือผู้สอน ไม่แสดงในหน้าผู้เรียน
 
-Use Thai as the primary instructional language and preserve standard English technical terms. Follow the approved lesson template in the project's Serena context and AGENTS.md.
+ใช้ภาษาไทยเป็นภาษาหลัก คงคำศัพท์เทคนิคภาษาอังกฤษ และทำตาม lesson structure ที่กำหนดใน AGENTS.md

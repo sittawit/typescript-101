@@ -1,69 +1,36 @@
 # TypeScript 101
 
-หลักสูตรเรียนรู้ TypeScript และการพัฒนาเว็บไซต์สำหรับผู้ที่มีพื้นฐาน HTML, CSS และ JavaScript อยู่แล้ว
+หลักสูตรภาษาไทย 12 สัปดาห์ สำหรับเรียนรู้การพัฒนาเว็บด้วย HTML, CSS และ Vanilla TypeScript ผ่านบทเรียนและ Lab ใน VS Code
 
-## Learning format
+## Learning Path
+1. HTML & CSS Foundations
+2. CSS Styling & Box Model
+3. CSS Layout & Responsive Design
+4. JavaScript Review & TypeScript Introduction
+5. Type System Fundamentals
+6. Functions & Advanced Types
+7. DOM, Events & Forms
+8. Modules & Component Architecture
+9. Design System Fundamentals
+10. Component Library & Tailwind CSS
+11. API, Quality & Security
+12. Production & Capstone
 
-- ระยะเวลาแนะนำ: 8–12 สัปดาห์
-- ภาษา: ภาษาไทยเป็นหลัก พร้อมศัพท์เทคนิคภาษาอังกฤษ
-- ฝึกเขียนโค้ดใน VS Code บนเครื่องของผู้เรียน
-- หลักสูตร 10 Modules พร้อม Mini Projects และ Capstone
-- ใช้ Vanilla TypeScript ก่อนต่อยอดไปยัง Frontend Framework
+## Development
+- Node.js และ npm
+- ติดตั้ง dependencies: npm install
+- เริ่ม dev server: npm run dev
+- ตรวจ type: npm run type-check
+- ตรวจ lint: npm run lint
+- Unit tests: npm test
+- Browser tests: npm run test:e2e
+- Production build: npm run build
 
-## Requirements
+## Content
+- บทเรียนที่แสดงบนเว็บไซต์อยู่ใน src/content/lessons/
+- ภาพรวมหลักสูตรอยู่ใน src/content/CURRICULUM.md
+- เกณฑ์ประเมินอยู่ใน src/content/ASSESSMENT.md
+- Project briefs อยู่ใน src/content/projects/
+- รายการสัปดาห์และ lesson navigation อยู่ใน src/features/modules/module-data.ts
 
-- Node.js 24 LTS/current supported release
-- npm
-- Visual Studio Code
-- Git
-
-## Getting started
-
-```bash
-npm install
-npx playwright install chromium
-npm run dev
-```
-
-เปิด URL ที่ Vite แสดงใน Terminal
-
-## Quality commands
-
-| Command | Purpose |
-|---|---|
-| npm run type-check | ตรวจ TypeScript |
-| npm run lint | ตรวจ ESLint |
-| npm test | Unit tests |
-| npm run test:e2e | Playwright E2E |
-| npm run lint:tailwind | Compile ตรวจ Tailwind CSS |
-| npm run build | Production build พร้อม prebuild Tailwind check |
-| npm run preview | Preview production build |
-
-## Project structure
-
-- `src/app/router/` — Route resolution และ client-side navigation
-- `src/app/layouts/` — Shared site layout
-- `src/app/render.ts` — Page composition
-- `src/features/modules/` — Module data, listing และ module detail
-- `src/features/lessons/` — Lesson detail และ Markdown rendering
-- `src/content/modules/` — Module descriptions and learning outcomes
-- `src/content/lessons/` — Lesson content in Markdown
-- `src/styles/theme.css` — Tailwind entry and shared design tokens
-- `src/styles/base.css` — Global base styles
-- `src/styles/learning-content.css` — Shared Markdown lesson typography
-- `labs/` — Local VS Code practical exercises
-- `tests/e2e/` — Browser-level tests
-- `AGENTS.md` — Project rules, approved scope, and user-trust ledger
-- `.serena/memories/` — Junction to `D:\Development\serena\projects\typescript-101\memories`
-
-## Current learning content
-
-- Module 01 — JavaScript to TypeScript: four teaching-ready lessons and instructor guide.
-- Modules 02–10: nine modules with three lessons each (27 lessons), module overviews, exercises, challenges, knowledge checks, and completion criteria.
-- Total: 10 modules and 31 lessons.
-- Instructor guides: `src/content/instructors/` (answer keys and assessment rubrics are kept separate from learner pages).
-- Native scrollbars use the shared thin treatment defined in `src/styles/theme.css`.
-
-## Scope boundaries
-
-The MVP does not include accounts, authentication, backend services, database, cloud progress sync, online grading, or an online code playground. Do not add these without explicit approval.
+ผู้เรียนเรียน CSS ปกติก่อน Tailwind (เริ่ม Tailwind ในสัปดาห์ที่ 10) และทำ Lab บนเครื่องด้วย VS Code เว็บไซต์ไม่รัน arbitrary learner code และไม่มี backend/account/cloud progress ใน MVP
