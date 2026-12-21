@@ -23,13 +23,14 @@ function handleNavigation(event: MouseEvent): void {
 
   const url = new URL(link.href);
   if (url.origin !== window.location.origin) return;
+  if (url.hash && !url.hash.startsWith('#/')) return;
 
   event.preventDefault();
-  if (url.pathname !== window.location.pathname) {
-    navigate(url.pathname);
-  }
+  const targetPath = url.hash.startsWith('#/') ? url.hash.slice(1) : url.pathname;
+  const currentPath = window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : '/';
+  if (targetPath !== currentPath) navigate(targetPath);
 }
 
 document.addEventListener('click', handleNavigation);
-window.addEventListener('popstate', () => renderApp(app));
+window.addEventListener('hashchange', () => renderApp(app));
 renderApp(app);

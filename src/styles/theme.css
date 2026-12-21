@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "./fonts.css";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Noto Sans Thai", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Noto Sans Thai Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Noto Sans Thai Variable", monospace;
   --color-brand-50: #eef5ff;
   --color-brand-100: #dceaff;
   --color-brand-500: #3978e8;
@@ -28,4 +28,34 @@
   --color-code-number: #fdba74;
   --color-code-string: #bef264;
   --color-code-comment: #94a3b8;
+}
+
+
+/* Keep native scrollbars visually quiet while retaining scroll affordance. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--color-line);
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
+    background-clip: padding-box;
+  }
 }

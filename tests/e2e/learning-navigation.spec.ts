@@ -1,3 +1,4 @@
+import { courseModules } from '../../src/features/modules/module-data';
 import { expect, test } from '@playwright/test';
 
 test('learner can navigate from home to modules and module details', async ({ page }) => {
@@ -11,7 +12,7 @@ test('learner can navigate from home to modules and module details', async ({ pa
 });
 
 test('learner can open a lesson and move to the next lesson', async ({ page }) => {
-  await page.goto('/modules/javascript-to-typescript');
+  await page.goto('/#/modules/javascript-to-typescript');
   await page.getByRole('link', { name: /ทำไมต้องใช้ TypeScript/ }).click();
 
   await expect(page.getByRole('heading', { name: 'Lesson 01: ทำไมต้องใช้ TypeScript' })).toBeVisible();
@@ -30,7 +31,7 @@ test('all Module 01 lessons follow the teaching-ready lesson structure', async (
   ];
 
   for (const slug of slugs) {
-    await page.goto(`/lessons/${slug}`);
+    await page.goto(`/#/lessons/${slug}`);
     for (const heading of ['Learning Objectives', 'Prerequisites', 'Guided Practice', 'Common Mistakes', 'Exercise', 'Challenge', 'Knowledge Check', 'Summary', 'เกณฑ์ผ่าน']) {
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     }
@@ -48,7 +49,7 @@ test('keyboard users can skip to main content and mobile lesson navigation is co
   expect(navLinkHeights.every((height) => height >= 44)).toBe(true);
 
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/lessons/01-01-why-typescript');
+  await page.goto('/#/lessons/01-01-why-typescript');
   const lessonMenu = page.locator('aside details');
   await expect(lessonMenu).toBeVisible();
   await expect(lessonMenu).not.toHaveAttribute('open', '');
@@ -59,7 +60,7 @@ test('keyboard users can skip to main content and mobile lesson navigation is co
 
 test('desktop lesson layout keeps the course navigation beside the reading column', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/lessons/01-01-why-typescript');
+  await page.goto('/#/lessons/01-01-why-typescript');
   const layout = await page.evaluate(() => {
     const sidebar = document.querySelector('aside');
     const article = document.querySelector('article');
@@ -75,13 +76,13 @@ test('desktop lesson layout keeps the course navigation beside the reading colum
 });
 
 test('unknown routes show a not-found page', async ({ page }) => {
-  await page.goto('/this-route-does-not-exist');
+  await page.goto('/#/this-route-does-not-exist');
   await expect(page.getByRole('heading', { name: 'ไม่พบหน้าที่ต้องการ' })).toBeVisible();
 });
 
 test('module list and lesson detail are responsive without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/modules');
+  await page.goto('/#/modules');
   await expect(page.getByRole('heading', { name: 'หลักสูตร TypeScript 101' })).toBeVisible();
 
   const moduleOverflow = await page.evaluate(
@@ -89,9 +90,92 @@ test('module list and lesson detail are responsive without horizontal overflow',
   );
   expect(moduleOverflow).toBe(false);
 
-  await page.goto('/lessons/01-01-why-typescript');
+  await page.goto('/#/lessons/01-01-why-typescript');
   const lessonOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(lessonOverflow).toBe(false);
+});
+
+
+test('Modules 02–10 expose complete lesson paths and render every lesson', async ({ page }) => {
+  const modules = courseModules.filter((courseModule) => courseModule.number >= 2);
+  expect(modules).toHaveLength(9);
+
+  for (const courseModule of modules) {
+    expect(courseModule.status).toBe('available');
+    expect(courseModule.outcomes.length).toBeGreaterThan(0);
+    expect(courseModule.lessons).toHaveLength(3);
+
+    await page.goto(`/#/modules/${courseModule.slug}`);
+    await expect(page.getByRole('heading', { name: courseModule.title })).toBeVisible();
+
+    for (const lesson of courseModule.lessons) {
+      await page.goto(`/#/lessons/${lesson.slug}`);
+      await expect(page.locator('article h1')).toContainText(lesson.title);
+      await expect(page.getByRole('heading', { name: 'Learning Objectives' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'เกณฑ์ผ่านบทเรียน' })).toBeVisible();
+    }
+  }
+});
+
+test('native scrollbars use the thin design-system treatment', async ({ page }) => {
+  await page.goto('/#/modules');
+  const scrollbar = await page.evaluate(() => ({
+    firefoxWidth: getComputedStyle(document.documentElement).scrollbarWidth,
+    chromiumWidth: getComputedStyle(document.documentElement, '::-webkit-scrollbar').width,
+  }));
+  expect(scrollbar.firefoxWidth).toBe('thin');
+  expect(scrollbar.chromiumWidth).toBe('6px');
+});
+
+
+test('hash routes survive refresh and browser back/forward navigation', async ({ page }) => {
+  await page.goto('/#/modules');
+  await expect(page.getByRole('heading', { name: 'หลักสูตร TypeScript 101' })).toBeVisible();
+
+  await page.goto('/#/modules/javascript-to-typescript');
+  await expect(page.getByRole('heading', { name: 'JavaScript to TypeScript' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'JavaScript to TypeScript' })).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'หลักสูตร TypeScript 101' })).toBeVisible();
+
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: 'JavaScript to TypeScript' })).toBeVisible();
+});
+
+test('local fonts load without requesting Google Fonts', async ({ page }) => {
+  const externalFontRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(request.url())) {
+      externalFontRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/');
+  const fontStatus = await page.evaluate(async () => {
+    await Promise.all([
+      document.fonts.load('400 16px "Noto Sans Thai Variable"', 'ภาษาไทย'),
+      document.fonts.load('400 16px "JetBrains Mono Variable"', 'const value = 101;'),
+    ]);
+    return {
+      thai: document.fonts.check('400 16px "Noto Sans Thai Variable"', 'ภาษาไทย'),
+      mono: document.fonts.check('400 16px "JetBrains Mono Variable"', 'const value = 101;'),
+    };
+  });
+
+  expect(fontStatus.thai).toBe(true);
+  expect(fontStatus.mono).toBe(true);
+
+  await page.goto('/#/lessons/01-01-why-typescript');
+  const appliedFonts = await page.evaluate(() => ({
+    ui: getComputedStyle(document.documentElement).fontFamily,
+    code: getComputedStyle(document.querySelector('.prose-learning pre code')!).fontFamily,
+  }));
+  expect(appliedFonts.ui).toContain('Noto Sans Thai Variable');
+  expect(appliedFonts.code).toContain('JetBrains Mono Variable');
+  expect(externalFontRequests).toHaveLength(0);
 });

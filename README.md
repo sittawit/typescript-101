@@ -58,8 +58,11 @@ npm run dev
 
 ## Current learning content
 
-- Module 01 — JavaScript to TypeScript: module overview and four lessons are available.
-- Modules 02–10: curriculum entries are listed; detailed content has not been authored yet.
+- Module 01 — JavaScript to TypeScript: four teaching-ready lessons and instructor guide.
+- Modules 02–10: nine modules with three lessons each (27 lessons), module overviews, exercises, challenges, knowledge checks, and completion criteria.
+- Total: 10 modules and 31 lessons.
+- Instructor guides: `src/content/instructors/` (answer keys and assessment rubrics are kept separate from learner pages).
+- Native scrollbars use the shared thin treatment defined in `src/styles/theme.css`.
 
 ## Scope boundaries
 

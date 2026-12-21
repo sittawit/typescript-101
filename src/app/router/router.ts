@@ -21,6 +21,6 @@ export function resolveRoute(pathname: string): AppRoute {
 }
 
 export function navigate(path: string): void {
-  window.history.pushState({}, '', path);
-  window.dispatchEvent(new PopStateEvent('popstate'));
+  const normalizedPath = path.replace(/\/+$/, '') || '/';
+  window.location.hash = '#' + normalizedPath;
 }

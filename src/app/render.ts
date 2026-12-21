@@ -5,8 +5,10 @@ import { renderModuleDetail } from '../features/modules/module-detail';
 import { renderModuleList } from '../features/modules/module-list';
 
 export function renderApp(root: HTMLElement): void {
-  const route = resolveRoute(window.location.pathname);
-  const activePath = window.location.pathname;
+  const activePath = window.location.hash.startsWith('#/')
+    ? window.location.hash.slice(1)
+    : '/';
+  const route = resolveRoute(activePath);
   let content: string;
 
   switch (route.name) {

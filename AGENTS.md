@@ -38,9 +38,10 @@ Thai-first TypeScript learning website and local VS Code practical labs for lear
 - Do not publish, deploy, or commit unless explicitly requested.
 
 ## User trust and violation ledger
-- Current Violation Counter: 4 confirmed incidents as of 2026-12-21.
+- Current Violation Counter: 5 confirmed incidents as of 2026-12-21.
 - Incident #1 (2026-12-19): Claimed Design System code-block examples were fixed/verified although CSS Variables and HTML + Tailwind examples remained unaddressed.
 - Incidents #2–#3: Acknowledged by the user; detailed descriptions are unavailable. Do not invent them.
 - Incident #4 (2026-12-21): User asked for drafting new article content only; assistant changed project-level article content / treated drafting as permission to publish without asking.
+- Incident #5 (2026-12-21): Reported TypeScript-101 router edits as applied although the Serena edit and shell fallback both failed; no source changes from that attempt were applied.
 - Before each project task, consult this ledger and relevant Serena project memory. Preserve the counter and known incident topics; never claim historical details not available.
 - For any action beyond explicit scope, especially publication, deployment, or commit, obtain separate approval.
