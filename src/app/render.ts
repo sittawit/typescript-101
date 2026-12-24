@@ -6,6 +6,7 @@ import { renderLessonDetail } from '../features/lessons/lesson-detail';
 import { renderModuleDetail } from '../features/modules/module-detail';
 import { renderModuleList } from '../features/modules/module-list';
 import { renderInstructorRubric, renderProjectDetail } from '../features/projects/project-detail';
+import { renderToolsPage } from '../features/tools/tools-page';
 
 export function renderApp(root: HTMLElement): void {
   const activePath = window.location.hash.startsWith('#/')
@@ -20,6 +21,9 @@ export function renderApp(root: HTMLElement): void {
       break;
     case 'modules':
       content = renderModuleList();
+      break;
+    case 'tools':
+      content = renderToolsPage();
       break;
     case 'module-detail':
       content = renderModuleDetail(route.slug);

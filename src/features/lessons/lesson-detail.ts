@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import { findLesson } from '../modules/module-data';
-import { renderBadge, renderCard, renderEmptyState } from '../../app/ui/components';
+import { renderBadge, renderCard, renderEmptyState, renderSidebarCard } from '../../app/ui/components';
 
 const lessonFiles = import.meta.glob<string>('../../content/lessons/*.md', {
   query: '?raw',
@@ -78,28 +78,20 @@ export function renderLessonDetail(slug: string): string {
   );
   const previous = courseModule.lessons[index - 1];
   const next = courseModule.lessons[index + 1];
-  const lessonLinks = courseModule.lessons.map((item, itemIndex) => `
-    <li><a href="/lessons/${item.slug}" class="flex min-h-11 gap-3 rounded-lg px-3 py-2.5 text-sm leading-6 transition ${item.slug === slug ? 'bg-brand-50 font-semibold text-brand-700' : 'text-muted hover:bg-canvas hover:text-ink-950'}" ${item.slug === slug ? 'aria-current="page"' : ''}><span class="font-mono text-xs">${String(itemIndex + 1).padStart(2, '0')}</span><span>${item.title}</span></a></li>
-  `).join('');
 
   return `
     <div class="mx-auto grid max-w-7xl gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:px-8 lg:py-10">
-      ${renderCard({
-        tag: 'aside',
-        className: 'h-fit p-4 lg:sticky lg:top-24 lg:p-5',
-        content: `
-          <a href="/modules/${courseModule.slug}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">← WEEK ${String(courseModule.number).padStart(2, '0')}</a>
-          <details class="mt-3 lg:hidden">
-            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg bg-canvas px-3 py-2 text-sm font-semibold text-ink-950 marker:hidden">
-              <span>รายการบทเรียน (${courseModule.lessons.length})</span><span class="text-brand-600" aria-hidden="true">⌄</span>
-            </summary>
-            <ol class="mt-2 space-y-1">${lessonLinks}</ol>
-          </details>
-          <div class="hidden lg:block">
-            <h2 class="mt-3 font-semibold text-ink-950">${courseModule.title}</h2>
-            <ol class="mt-5 space-y-1">${lessonLinks}</ol>
-          </div>
-        `,
+      ${renderSidebarCard({
+        backHref: `/modules/${courseModule.slug}`,
+        backLabel: `← WEEK ${String(courseModule.number).padStart(2, '0')}`,
+        title: courseModule.title,
+        mobileSummary: `รายการบทเรียน (${courseModule.lessons.length})`,
+        items: courseModule.lessons.map((item, itemIndex) => ({
+          href: `/lessons/${item.slug}`,
+          prefix: String(itemIndex + 1).padStart(2, '0'),
+          label: item.title,
+          active: item.slug === slug,
+        })),
       })}
       ${renderCard({
         tag: 'article',

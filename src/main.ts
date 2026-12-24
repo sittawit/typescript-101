@@ -25,7 +25,36 @@ function handleNavigation(event: MouseEvent): void {
 
   const url = new URL(link.href);
   if (url.origin !== window.location.origin) return;
-  if (url.hash && !url.hash.startsWith('#/')) return;
+  if (url.hash && !url.hash.startsWith('#/')) {
+    event.preventDefault();
+    const targetSection = document.getElementById(url.hash.slice(1));
+    if (targetSection) {
+      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      const top = targetSection.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+
+    const sidebarNav = link.closest('[data-sidebar-nav]');
+    if (sidebarNav) {
+      for (const item of sidebarNav.querySelectorAll<HTMLAnchorElement>('[data-sidebar-link]')) {
+        const isSelected = item === link;
+        item.classList.toggle('bg-brand-50', isSelected);
+        item.classList.toggle('font-semibold', isSelected);
+        item.classList.toggle('text-brand-700', isSelected);
+        item.classList.toggle('text-muted', !isSelected);
+        item.classList.toggle('hover:bg-canvas', !isSelected);
+        item.classList.toggle('hover:text-ink-950', !isSelected);
+        if (isSelected) {
+          item.setAttribute('aria-current', 'location');
+        } else {
+          item.removeAttribute('aria-current');
+        }
+      }
+      const details = sidebarNav.querySelector('details');
+      if (details) details.open = false;
+    }
+    return;
+  }
 
   event.preventDefault();
   const targetPath = url.hash.startsWith('#/') ? url.hash.slice(1) : url.pathname;
@@ -45,9 +74,26 @@ function handleThemeToggle(event: MouseEvent): void {
   if (app) renderApp(app);
 }
 
+function handleMobileMenuToggle(event: MouseEvent): void {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const button = target.closest<HTMLButtonElement>('button[data-mobile-menu-toggle]');
+  if (!button) return;
+
+  const menu = document.querySelector<HTMLElement>('#mobile-nav');
+  if (!menu) return;
+
+  const isExpanded = button.getAttribute('aria-expanded') === 'true';
+  button.setAttribute('aria-expanded', String(!isExpanded));
+  button.setAttribute('aria-label', isExpanded ? 'เปิดเมนูหลัก' : 'ปิดเมนูหลัก');
+  menu.hidden = isExpanded;
+}
+
 applyTheme(getStoredTheme());
 document.addEventListener('click', handleNavigation);
 document.addEventListener('click', handleThemeToggle);
+document.addEventListener('click', handleMobileMenuToggle);
 window.addEventListener('scroll', updateScrollProgress, { passive: true });
 window.addEventListener('resize', updateScrollProgress, { passive: true });
 window.addEventListener('hashchange', () => renderApp(app));

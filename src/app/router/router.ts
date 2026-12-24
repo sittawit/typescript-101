@@ -1,6 +1,7 @@
 export type AppRoute =
   | { name: 'home' }
   | { name: 'modules' }
+  | { name: 'tools' }
   | { name: 'module-detail'; slug: string }
   | { name: 'lesson-detail'; slug: string }
   | { name: 'project-detail'; slug: string }
@@ -12,6 +13,7 @@ export function resolveRoute(pathname: string): AppRoute {
 
   if (path === '/') return { name: 'home' };
   if (path === '/modules') return { name: 'modules' };
+  if (path === '/tools') return { name: 'tools' };
   if (path === '/instructor-rubric') return { name: 'instructor-rubric' };
 
   const moduleMatch = path.match(/^\/modules\/([a-z0-9-]+)$/);

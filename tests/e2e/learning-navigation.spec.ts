@@ -211,3 +211,21 @@ test('scroll progress bar reaches 100% when scrolled to the bottom of a lesson',
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(track).toHaveAttribute('aria-valuenow', '100');
 });
+
+test('mobile hamburger menu toggles and navigates to the tools guide', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+
+  const menuButton = page.locator('button[data-mobile-menu-toggle]');
+  const mobileNav = page.locator('#mobile-nav');
+  await expect(menuButton).toBeVisible();
+  await expect(mobileNav).toBeHidden();
+
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(mobileNav).toBeVisible();
+
+  await mobileNav.getByRole('link', { name: 'เครื่องมือ' }).click();
+  await expect(page.getByRole('heading', { name: /คู่มือเครื่องมือและสภาพแวดล้อม/ })).toBeVisible();
+  await expect(mobileNav).toBeHidden();
+});

@@ -9,6 +9,7 @@ import { enhanceResponsiveTables, hideQuizAnswers } from '../features/lessons/le
 import { courseModules, coursePhases, findLesson, findModuleBySlug } from '../features/modules/module-data';
 import { renderModuleList } from '../features/modules/module-list';
 import { renderInstructorRubric, renderProjectDetail } from '../features/projects/project-detail';
+import { renderToolsPage } from '../features/tools/tools-page';
 
 describe('TypeScript 101 curriculum integrity', () => {
   it('defines 12 available modules with unique slugs and matching lesson markdown files', () => {
@@ -148,5 +149,6 @@ describe('design system UI primitives and theme', () => {
     expect(renderProjectDetail('01-personal-profile-website')).toContain('Personal Profile Website');
     expect(renderProjectDetail('unknown-project')).toContain('ไม่พบโจทย์การบ้านนี้');
     expect(renderInstructorRubric()).toContain('INSTRUCTOR RUBRIC');
+    expect(renderToolsPage()).toContain('TOOLS & ENVIRONMENT');
   });
 });

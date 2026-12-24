@@ -3,6 +3,7 @@
     font-family: var(--font-sans);
     color: var(--color-ink-950);
     background: var(--color-canvas);
+    scroll-padding-top: 5.5rem;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;

@@ -5,6 +5,7 @@ describe('resolveRoute', () => {
   it('resolves the home and module index routes', () => {
     expect(resolveRoute('/')).toEqual({ name: 'home' });
     expect(resolveRoute('/modules')).toEqual({ name: 'modules' });
+    expect(resolveRoute('/tools')).toEqual({ name: 'tools' });
   });
 
   it('resolves module and lesson detail routes', () => {
