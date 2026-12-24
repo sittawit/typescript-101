@@ -1,99 +1,129 @@
-# Lesson 03.1: Function Types และ Callback
+# Function Types และ Callback
 
-**เวลาเรียนในห้อง:** 40 นาที  
-**Module:** 03 — Functions & Advanced Types
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- กำหนด Type ของ Function Parameters, Return Types, Optional และ Default Parameters ได้ถูกต้อง
+- แยกความแตกต่างระหว่าง Return Type `void` กับ `undefined` และใช้ `void` กับ Callback ได้
+- ประกาศและใช้งาน **Function Type / Callback Types** (เช่น `(item: T) => void`) ได้
+- อ่านและแก้ไข TypeScript Error เมื่อส่ง Callback ผิด Signature หรือขาด Parameter ได้
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด กำหนด Function Contract, Optional Parameters และ Callback Types ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบสัปดาห์ที่ 5 (`Type System Fundamentals`): เข้าใจ Primitive Types, Arrays, Objects, Union และ Type Narrowing
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+ใน TypeScript ฟังก์ชันไม่ได้มีแค่โค้ดที่ทำงานได้ แต่มี **Contract (สัญญา)** ของ Input และ Output ที่ชัดเจน รวมถึงสามารถส่งฟังก์ชันหนึ่งเข้าไปเป็น Argument ของอีกฟังก์ชันหนึ่งได้ (**Callback**)
 
-## 1. Concept
-
-กำหนด Function Contract, Optional Parameters และ Callback Types
-
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
-
-## 2. Syntax และตัวอย่าง
-
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+### ส่วนประกอบของ Function Type
 
 ```ts
-type Predicate<T> = (item: T) => boolean;
-function filterItems<T>(items: T[], predicate: Predicate<T>): T[] { return items.filter(predicate); }
+type Formatter = (value: number, currency?: string) => string;
+```
+- **Parameter Types**: ระบุ Type ให้ parameter เสมอ (เพื่อไม่ให้เป็น implicit `any`)
+- **Optional Parameter (`?`)**: ต้องอยู่หลัง Required Parameters เสมอ เช่น `(amount: number, label?: string)`
+- **Default Parameter**: เช่น `(taxRate: number = 0.07)` จะกลายเป็น Optional โดยอัตโนมัติและมี Type เป็น `number`
+- **Return Type `void`**: ใช้กับฟังก์ชันที่ **ไม่คืนค่าที่นำไปใช้ต่อ** (เช่น event handler หรือ callback อย่าง `onClick: () => void`)
+
+## 4. Syntax / Code Examples
+
+### การใช้งานที่ถูกต้อง (Correct Usage)
+
+```ts
+type PriceFormatter = (amount: number) => string;
+
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+}
+
+const formatTHB: PriceFormatter = (amount) => `${amount.toLocaleString('th-TH')} บาท`;
+
+function renderProductList(
+  items: readonly Product[],
+  formatPrice: PriceFormatter,
+  onSelect?: (product: Product) => void,
+): string[] {
+  return items.map((item) => {
+    onSelect?.(item);
+    return `${item.name}: ${formatPrice(item.price)}`;
+  });
+}
+
+const products: Product[] = [{ id: 1, name: 'Keyboard', price: 2490 }];
+const lines = renderProductList(products, formatTHB, (selected) => {
+  console.log('Selected:', selected.name);
+});
+console.log(lines);
 ```
 
-**สิ่งที่ควรสังเกต**
+### ตัวอย่าง TypeScript Error ที่พบบ่อย
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+```ts
+// ❌ Error: A required parameter cannot follow an optional parameter.
+// สาเหตุ: วาง parameter ที่บังคับ (b) ไว้หลัง parameter ที่ optional (a?)
+function brokenAdd(a?: number, b: number): number {
+  return (a ?? 0) + b;
+}
 
-## 3. Guided Practice
+// ❌ Error: Type '(amount: string) => string' is not assignable to type '(amount: number) => string'.
+// สาเหตุ: ส่ง callback ที่รับ parameter ผิด Type
+type NumberFormatter = (amount: number) => string;
+const wrongFormatter: NumberFormatter = (amount: string) => amount;
+```
 
-ทำตามลำดับใน VS Code:
+## 5. Guided Practice
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+1. สร้างโฟลเดอร์ `week-06-functions` ใน VS Code แล้วสร้างไฟล์ `01-callbacks.ts`
+2. ประกาศ `type FilterPredicate<T>` หรือ `type TaskFilter = (task: { title: string; done: boolean }) => boolean`
+3. เขียนฟังก์ชัน `filterTasks(tasks, predicate)` ที่รับ Array ของ Task และ Callback `predicate`
+4. ทดลองส่ง Callback ที่คืนค่าเป็น `string` แทน `boolean` แล้วรัน `npx tsc --noEmit` เพื่ออ่าน Diagnostic
+5. แก้ Callback ให้คืน `boolean` และเพิ่ม Optional Callback `onComplete?: (count: number) => void` แล้วรัน `npx tsc --noEmit` อีกครั้ง
 
-## 4. Common Mistakes
+## 6. Common Mistakes
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+- ลืมระบุ Type ให้ Function Parameter จนเกิด Error `Parameter 'x' implicitly has an 'any' type`
+- วาง Optional Parameter (`?`) ไว้หน้า Required Parameter
+- ใช้ `Function` (ตัวพิมพ์ใหญ่) เป็น Type ของ Callback ซึ่งกว้างเกินไปและไม่ตรวจ Parameter/Return Type (ควรเขียน `(arg: Type) => ReturnType` แทน)
+- เข้าใจผิดว่า Callback ที่รับ `() => void` ห้ามส่งฟังก์ชันที่คืนค่า (ใน TypeScript `() => void` ยอมรับฟังก์ชันที่คืนค่าได้แต่จะไม่นำค่าที่คืนไปใช้)
 
-## 5. Exercise
+## 7. Exercises
 
-เขียน Function ที่รับ Callback เพื่อกรองสินค้าราคาเกิน 500 และเพิ่ม sortBy แบบ Generic
+1. สร้าง `type MathOperation = (a: number, b: number) => number` และฟังก์ชัน `applyOperation(a: number, b: number, op: MathOperation): number`
+2. สร้างฟังก์ชัน `formatUserLabel(name: string, role: string = 'Member'): string` โดยใช้ Default Parameter
+3. สร้างฟังก์ชัน `forEachItem(items: readonly string[], callback: (item: string, index: number) => void): void`
 
-**ข้อกำหนด:**
+## 8. Challenge
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+สร้างฟังก์ชัน `fetchWithRetry` จำลองการทำงานแบบ Synchronous/Callback:
+- รับ `taskName: string`, `runner: () => boolean` และ `onResult: (success: boolean, attempt: number) => void`
+- ทดลองรัน `runner()` สูงสุด 3 ครั้ง หากคืน `true` ให้หยุดและเรียก `onResult(true, attempt)` ทันที หากครบ 3 ครั้งแล้วยัง `false` ให้เรียก `onResult(false, 3)`
+- รัน `npx tsc --noEmit` ต้องผ่าน 0 errors
 
-## 6. Challenge
+## 9. Quiz
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+1. ข้อใดประกาศ Function Type สำหรับ Callback ที่รับ `id: number` และไม่คืนค่าได้ถูกต้อง?
+   - A. `type OnSelect = Function;`
+   - B. `type OnSelect = (id: number) => void;`
+   - C. `type OnSelect = number -> void;`
+   - D. `type OnSelect = (id: any) => never;`
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+2. ข้อใดจะทำให้ TypeScript แจ้ง Error ทันที?
+   - A. `function greet(name: string, title?: string): string`
+   - B. `function greet(name: string = 'Guest'): string`
+   - C. `function greet(title?: string, name: string): string`
+   - D. `function greet(name: string): void`
 
-## 7. Knowledge Check
+3. เหตุใดจึงไม่ควรใช้ Type `Function` (ตัวพิมพ์ใหญ่) กับ Callback?
+   - A. เพราะทำให้โค้ดรันช้าลงใน Browser
+   - B. เพราะ `Function` ไม่ตรวจสอบจำนวนและ Type ของ Parameters และ Return Value
+   - C. เพราะ `Function` ใช้ไม่ได้กับ Arrow Function
+   - D. เพราะ TypeScript ห้ามใช้ `Function` ใน Strict Mode
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+**เฉลย:** 1-B, 2-C, 3-B
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+## 10. Summary
 
-## 8. Summary
-
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
-
-## เกณฑ์ผ่านบทเรียน
-
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+การกำหนด Function Types และ Callback Signatures อย่างชัดเจนช่วยให้ฟังก์ชันที่ส่งต่อกันมี Contract ที่ปลอดภัย วาง Optional Parameter ไว้ท้ายสุด ใช้ `void` สำหรับ Callback ที่ไม่ต้องการค่าตอบกลับ และหลีกเลี่ยง `Function` แบบกว้างๆ

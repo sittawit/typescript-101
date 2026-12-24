@@ -1,100 +1,119 @@
-# Lesson 04.1: เลือก DOM Elements และ Null Safety
+# เลือก DOM Elements และ Null Safety
 
-**เวลาเรียนในห้อง:** 40 นาที  
-**Module:** 04 — DOM Manipulation & Events
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- เลือก DOM Elements ด้วย `document.querySelector<T>` และ `querySelectorAll<T>` พร้อมระบุ Type เฉพาะของ Element ได้
+- อธิบายความแตกต่างระหว่าง `Element`, `HTMLElement`, `HTMLInputElement` และ `HTMLButtonElement` ได้
+- จัดการค่า `Element | null` ใน `strictNullChecks: true` อย่างปลอดภัยโดยไม่พึ่ง Non-null Assertion (`!`) พร่ำเพรื่อ
+- อ่านและแก้ไข Type Error เมื่อเข้าถึง property เฉพาะของ Element ที่ไม่ได้ระบุ Type หรือไม่ได้ตรวจ `null`
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด querySelector, HTMLElement และการจัดการ null ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบสัปดาห์ที่ 6 (`Functions & Advanced Types`): เข้าใจ Generics (`<T>`), Interfaces และ Type Narrowing
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+ใน Browser เมื่อเราใช้ `document.querySelector(...)` TypeScript ไม่สามารถรู้ล่วงหน้าได้ว่า HTML จริงในหน้าเว็บมี element นั้นอยู่หรือไม่ คอมไพเลอร์จึงคืน Type เป็น **`Element | null`** (หรือ `T | null` เมื่อระบุ Generic)
 
-## 1. Concept
+### ตาราง DOM Element Types ที่ใช้บ่อย
 
-querySelector, HTMLElement และการจัดการ null
+| HTML Tag | TypeScript Type | Property เฉพาะที่ต้องใช้ Type นี้ |
+|---|---|---|
+| `<div>`, `<section>` | `HTMLElement` | `.dataset`, `.style`, `.hidden` |
+| `<input>` | `HTMLInputElement` | `.value`, `.checked`, `.disabled` |
+| `<button>` | `HTMLButtonElement` | `.disabled`, `.type` |
+| `<form>` | `HTMLFormElement` | `.reset()`, `.elements` |
+| `<a>` | `HTMLAnchorElement` | `.href`, `.target` |
 
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
+**หลักสำคัญ**: อย่าใช้ `!` (`document.querySelector('#title')!`) หรือ `as HTMLInputElement` เพื่อปิดคำเตือนโดยไม่ตรวจ `null` ให้ใช้ `if (!element)` หรือ `instanceof` เพื่อพิสูจน์ว่ามีอยู่จริง
 
-## 2. Syntax และตัวอย่าง
+## 4. Syntax / Code Examples
 
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+### การใช้งานที่ถูกต้อง (Correct Usage)
 
 ```ts
-const title = document.querySelector<HTMLHeadingElement>("#title");
-if (!title) throw new Error("Title not found");
-title.textContent = "My Tasks";
+const titleEl = document.querySelector<HTMLHeadingElement>('#page-title');
+const nameInput = document.querySelector<HTMLInputElement>('#name-input');
+const submitBtn = document.querySelector<HTMLButtonElement>('#submit-btn');
+
+if (!titleEl || !nameInput || !submitBtn) {
+  throw new Error('Required DOM elements were not found.');
+}
+
+// ผ่านการตรวจ null แล้ว จึงเข้าถึง property เฉพาะของแต่ละ Element ได้ปลอดภัย
+titleEl.textContent = 'แบบฟอร์มลงทะเบียน';
+nameInput.value = 'สมชาย';
+submitBtn.disabled = false;
 ```
 
-**สิ่งที่ควรสังเกต**
+### ตัวอย่าง TypeScript Error ที่พบบ่อย
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+```ts
+const input = document.querySelector('#name-input');
 
-## 3. Guided Practice
+// ❌ Error: 'input' is possibly 'null'.
+// สาเหตุ: querySelector อาจคืน null ได้เมื่อไม่พบ selector
+console.log(input.textContent);
 
-ทำตามลำดับใน VS Code:
+// ❌ Error: Property 'value' does not exist on type 'Element'.
+// สาเหตุ: ไม่ได้ระบุ Generic <HTMLInputElement> หรือตรวจด้วย instanceof HTMLInputElement
+if (input) {
+  console.log(input.value);
+}
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+// ✅ แก้ไขโดยใช้ instanceof (ปลอดภัยทั้งตอน Type Check และ Runtime!)
+if (input instanceof HTMLInputElement) {
+  console.log(input.value);
+}
+```
 
-## 4. Common Mistakes
+## 5. Guided Practice
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+1. สร้างโฟลเดอร์ `week-07-dom-forms` ใน VS Code พร้อมไฟล์ `index.html` และ `01-dom-select.ts`
+2. ใน `index.html` ใส่ `<h1 id="title">`, `<input id="email" type="email">` และ `<button id="save-btn">`
+3. ใน `01-dom-select.ts` ลองเลือก `#email` ด้วย `document.querySelector('#email')` โดยยังไม่ใส่ Generic แล้วสังเกต Error เมื่อเข้าถึง `.value`
+4. เพิ่ม `<HTMLInputElement>` และเขียน `if (!emailInput) return;` จากนั้นรัน `npx tsc --noEmit`
+5. ทดลองเปลี่ยนเป็น `if (el instanceof HTMLInputElement)` แล้วสังเกตความมั่นใจระดับ Runtime
 
-## 5. Exercise
+## 6. Common Mistakes
 
-เลือก Input และ List Element แบบมี Type และจัดการกรณี Element ไม่พบ
+- ใช้ `document.querySelector('#input')!` (Non-null Assertion) ทุกจุด หากใน HTML พิมพ์ id ผิด เว็บจะพังเป็น `TypeError: Cannot read properties of null` ทันทีตอนรัน
+- ใช้ `as HTMLInputElement` กับ element ที่อาจเป็น `<div>` หรือ `null`
+- ลืมระบุ Generic `<HTMLButtonElement>` แล้วสงสัยว่าทำไม `.disabled` ไม่ขึ้น Auto-complete
+- ใช้ `querySelectorAll` แล้วคิดว่าจะได้ `Array` ปกติ (จริงๆ ได้ `NodeListOf<T>` ซึ่งใช้ `.forEach()` ได้ แต่ถ้าจะใช้ `.map()` ต้องแปลงด้วย `Array.from(...)`)
 
-**ข้อกำหนด:**
+## 7. Exercises
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+1. เลือก `<a id="docs-link">` ด้วย Type ที่ถูกต้อง ตรวจ `null` แล้วตั้งค่า `.href` และ `.textContent`
+2. เลือก `<li class="task-item">` ทั้งหมดด้วย `querySelectorAll<HTMLLIElement>` และนับจำนวนรายการที่แสดงผล
 
-## 6. Challenge
+## 8. Challenge
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+เขียน helper function `requireElement<T extends Element>(selector: string, ctor: new () => T): T` (ใช้ `instanceof`) ที่ค้นหา element ใน DOM หากไม่พบหรือเป็น element ผิดประเภทให้โยน `Error` พร้อมบอกชื่อ `selector` ชัดเจน และรัน `npx tsc --noEmit` ผ่าน 0 errors
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+## 9. Quiz
 
-## 7. Knowledge Check
+1. `document.querySelector('#username')` มี Return Type เริ่มต้นเป็นอะไรใน Strict Mode?
+   - A. `HTMLInputElement`
+   - B. `HTMLElement`
+   - C. `Element | null`
+   - D. `any`
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+2. หากต้องการเข้าถึง `.value` ของ `<input>` อย่างปลอดภัยที่สุดทั้งระดับ Type และ Runtime ควรใช้วิธีใด?
+   - A. `el!.value`
+   - B. `if (el instanceof HTMLInputElement) { el.value }`
+   - C. `(el as any).value`
+   - D. `document.getElementsByTagName('input')[0].value`
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+3. เหตุใดจึงควรหลีกเลี่ยง Non-null Assertion (`!`) กับผลลัพธ์ของ `querySelector`?
+   - A. เพราะทำให้โค้ดคอมไพล์ไม่ผ่าน
+   - B. เพราะเป็นการบอกคอมไพเลอร์ว่าไม่เป็น `null` ทั้งที่ตอนรันจริงอาจหา element ไม่เจอและเกิด Runtime Error
+   - C. เพราะ `!` ใช้ได้เฉพาะกับตัวเลขเท่านั้น
+   - D. เพราะ Browser ไม่รองรับเครื่องหมาย `!`
 
-## 8. Summary
+**เฉลย:** 1-C, 2-B, 3-B
 
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
+## 10. Summary
 
-## เกณฑ์ผ่านบทเรียน
-
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+การเลือก DOM Elements ใน TypeScript ต้องคำนึงถึง Null Safety เสมอ ใช้ Generic (`querySelector<HTMLInputElement>`) ร่วมกับการตรวจ `null` หรือ `instanceof` แทนการใช้ `!` หรือ `as` เพื่อป้องกัน Error ทั้งตอนพัฒนาและตอนรันจริง

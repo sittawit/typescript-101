@@ -210,11 +210,13 @@ function formatProductName(name) {
 
 ## 10. Knowledge Check
 
-1. เหตุใด Function Parameter ควรมี Type? **เพื่อกำหนด Contract และตรวจ Argument ที่ส่งเข้ามา**
-2. `Product[]` หมายถึงอะไร? **Array ของ Product**
-3. `npx tsc --noEmit` ใช้ทำอะไร? **ตรวจ Type โดยไม่สร้าง Output**
-4. ควรใช้ `any` เพื่อแก้ Type Error ทุกกรณีหรือไม่? **ไม่ควร ต้องแก้ Type ให้ตรงกับข้อมูลจริง**
-5. Interface ป้องกันข้อมูล API ผิดใน Runtime ได้หรือไม่? **ไม่ได้ ต้อง Validate ข้อมูลจริงแยกต่างหาก**
+1. เหตุใด Function Parameter ควรมี Type?
+2. `Product[]` หมายถึงอะไร?
+3. `npx tsc --noEmit` ใช้ทำอะไร?
+4. ควรใช้ `any` เพื่อแก้ Type Error ทุกกรณีหรือไม่?
+5. Interface ป้องกันข้อมูล API ผิดใน Runtime ได้หรือไม่?
+
+**เฉลยสำหรับผู้เรียน:** 1) เพื่อกำหนด Contract และตรวจ Argument ที่ส่งเข้ามา, 2) Array ของ Product, 3) ตรวจ Type โดยไม่สร้าง Output, 4) ไม่ควร ต้องแก้ Type ให้ตรงกับข้อมูลจริง, 5) ไม่ได้ ต้อง Validate ข้อมูลจริงแยกต่างหาก
 
 ## 11. Summary
 

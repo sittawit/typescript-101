@@ -175,10 +175,12 @@ Vite เน้นพัฒนาและ Build เว็บ โดยแปล�
 
 ## 10. Knowledge Check
 
-1. Browser ใช้ไฟล์ใดในการทำงานตาม Workflow ปกติ? **JavaScript**
-2. คำสั่งใดตรวจ Type โดยไม่สร้าง Output? **`npx tsc --noEmit`**
-3. การที่ Vite แปลง TypeScript ได้ หมายความว่า Type Error ทุกกรณีจะถูกตรวจพบหรือไม่? **ไม่ใช่ ต้องรัน Type Checker แยก**
-4. ถ้า `rootDir` คือ `src` และ `outDir` คือ `dist` ไฟล์ `src/index.ts` จะถูกสร้างเป็นไฟล์ใด? **`dist/index.js`**
+1. Browser ใช้ไฟล์ใดในการทำงานตาม Workflow ปกติ?
+2. คำสั่งใดตรวจ Type โดยไม่สร้าง Output?
+3. การที่ Vite แปลง TypeScript ได้ หมายความว่า Type Error ทุกกรณีจะถูกตรวจพบหรือไม่?
+4. ถ้า `rootDir` คือ `src` และ `outDir` คือ `dist` ไฟล์ `src/index.ts` จะถูกสร้างเป็นไฟล์ใด?
+
+**เฉลยสำหรับผู้เรียน:** 1) JavaScript, 2) `npx tsc --noEmit`, 3) ไม่ใช่ ต้องรัน Type Checker แยก, 4) `dist/index.js`
 
 ## 11. Summary
 

@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { renderSiteLayout } from './layouts/site-layout';
 import { calculateScrollProgress } from './scroll-progress';
 import { applyTheme, getStoredTheme, setTheme } from './theme';
 import { renderBadge, renderButtonLink, renderCard, renderEmptyState } from './ui/components';
 import { enhanceResponsiveTables, hideQuizAnswers } from '../features/lessons/lesson-detail';
 import { courseModules, coursePhases, findLesson, findModuleBySlug } from '../features/modules/module-data';
 import { renderModuleList } from '../features/modules/module-list';
+import { renderInstructorRubric, renderProjectDetail } from '../features/projects/project-detail';
 
 describe('TypeScript 101 curriculum integrity', () => {
   it('defines 12 available modules with unique slugs and matching lesson markdown files', () => {
@@ -130,5 +132,21 @@ describe('design system UI primitives and theme', () => {
     expect(calculateScrollProgress(500, 2000, 1000)).toBe(50);
     expect(calculateScrollProgress(1200, 2000, 1000)).toBe(100);
     expect(calculateScrollProgress(800, 2000, 1000, 200)).toBe(100);
+  });
+
+  it('renders scroll progress bar only on lesson detail routes', () => {
+    expect(renderSiteLayout('<p>Home</p>', '/')).not.toContain('data-scroll-progress-track');
+    expect(renderSiteLayout('<p>Modules</p>', '/modules')).not.toContain('data-scroll-progress-track');
+    expect(renderSiteLayout('<p>Lesson</p>', '/lessons/01-01-html-structure')).toContain('data-scroll-progress-track');
+  });
+
+  it('renders Phase 1 and Phase 2 homework links and project details', () => {
+    const listHtml = renderModuleList();
+    expect(listHtml).toContain('/projects/01-personal-profile-website');
+    expect(listHtml).toContain('/projects/02-todo-application');
+
+    expect(renderProjectDetail('01-personal-profile-website')).toContain('Personal Profile Website');
+    expect(renderProjectDetail('unknown-project')).toContain('ไม่พบโจทย์การบ้านนี้');
+    expect(renderInstructorRubric()).toContain('INSTRUCTOR RUBRIC');
   });
 });

@@ -1,18 +1,13 @@
-# Project 02: Todo Application
+# การบ้านประจำ Phase 2: Intern Task Tracker (Todo Application)
 
 ## เป้าหมาย
-สร้าง Todo App ด้วย Vanilla TypeScript เพื่อฝึก Type System, DOM, Events และ Forms
+นำความรู้ TypeScript และ DOM/Forms จาก **Phase 2 (สัปดาห์ที่ 4–7)** มาสร้างเว็บแอปจัดการงานประจำวันด้วย **Vanilla TypeScript** เพื่อฝึก Type System, Null Safety, Event Delegation และ Accessible Validation
+
+**โฟลเดอร์ฝึกทำใน VS Code:** `labs/phase-2-task-tracker/` (`index.html`, `src/main.ts`, `tsconfig.json`, `README.md`)
 
 ## Requirements
-- เพิ่ม แก้ไข ทำเครื่องหมายเสร็จ และลบรายการได้
-- กรอง All / Active / Completed
-- ตรวจ input ว่างและแสดง feedback ที่เชื่อมกับ field
-- แยก type, domain logic และ DOM rendering
-- ห้ามใช้ any และต้องจัดการ null จาก DOM
-- ไม่ต้องมี backend หรือ online sync
-
-## Deliverables
-Source code, README, test cases และภาพหน้าจอ
-
-## Acceptance Criteria
-ฟังก์ชันหลักทำงานครบ, TypeScript strict ผ่าน, UI ใช้ keyboard ได้ และ validation ชัดเจน
+- **Strict TypeScript**: เปิด `"strict": true` และ `"noUncheckedIndexedAccess": true` — รัน `npx tsc --noEmit` ต้องผ่าน **0 errors** (ห้ามใช้ `any`, `@ts-ignore` หรือ `!` กับ `querySelector`)
+- **Domain Types**: กำหนด `TaskPriority`, `FilterMode = 'all' | 'active' | 'completed'` และ `interface TaskItem`
+- **FormData & Pure Validation**: อ่านค่าจากฟอร์มด้วย `new FormData(form)` และแยก `validateTaskInput(...)` เป็น Pure Function ที่คืน Discriminated Union `{ ok: true; data: ... } | { ok: false; errors: ... }`
+- **Accessible Error Feedback**: แสดง error ด้วย `aria-invalid`, `aria-describedby`, `role="alert"` และย้าย `.focus()` ไปยังช่องแรกที่ผิด
+- **Safe DOM & Event Delegation**: สร้างรายการด้วย `createElement` + `textContent` + `replaceChildren` (ป้องกัน XSS) และใช้ Event Delegation (`closest()`) สำหรับสลับสถานะและลบรายการ พร้อมตัวกรอง `ทั้งหมด / กำลังทำ / เสร็จแล้ว`

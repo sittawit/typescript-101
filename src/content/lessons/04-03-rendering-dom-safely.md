@@ -1,100 +1,131 @@
-# Lesson 04.3: สร้างและอัปเดต DOM อย่างปลอดภัย
+# สร้างและอัปเดต DOM อย่างปลอดภัย
 
-**เวลาเรียนในห้อง:** 45 นาที  
-**Module:** 04 — DOM Manipulation & Events
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- สร้าง DOM Elements ด้วย `document.createElement` และกำหนดข้อความด้วย `textContent` ได้
+- อธิบายความเสี่ยงด้านความปลอดภัย **XSS (Cross-Site Scripting)** จากการใช้ `innerHTML` กับข้อมูลที่ผู้ใช้กรอกหรือข้อมูลจากภายนอก
+- ใช้ `DocumentFragment` หรือ `replaceChildren` เพื่ออัปเดตรายการ DOM หลายชิ้นอย่างสะอาดและมีประสิทธิภาพ
+- ตรวจสอบค่า `null` และ Type เมื่อจัดการ DOM Nodes ใน TypeScript Strict Mode
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด createElement, append, replaceChildren และ textContent ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบ Lesson 01 (`เลือก DOM Elements`) และ Lesson 02 (`Events และ EventTarget`)
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+เมื่อต้องนำข้อมูลจาก JavaScript/TypeScript (เช่น รายการสินค้าหรือข้อความคอมเมนต์) มาแสดงบนหน้าเว็บ เรามี 2 แนวทางหลัก:
+1. **`createElement` + `textContent`** (ปลอดภัยเป็นค่าเริ่มต้น): Browser จะมองข้อความเป็น **Text ล้วน** ไม่นำไปตีความเป็นแท็ก HTML หรือ `<script>`
+2. **`innerHTML`**: Browser จะ **Parse และรัน HTML** หากนำข้อความที่ผู้ใช้กรอก (เช่น `<img src=x onerror=alert(1)>`) ไปต่อ string เข้า `innerHTML` โดยไม่ sanitize จะเกิดช่องโหว่ **XSS** ทันที
 
-## 1. Concept
+### เปรียบเทียบ `textContent` vs `innerHTML`
 
-createElement, append, replaceChildren และ textContent
+| คุณสมบัติ | `textContent` | `innerHTML` |
+|---|---|---|
+| ความปลอดภัยจาก XSS | **ปลอดภัย** (escape ข้อความอัตโนมัติ) | **เสี่ยง XSS** หากไม่ sanitize หรือ escape |
+| การสร้าง HTML Tag | ไม่สร้าง tag (แสดงเป็นข้อความตรงๆ) | สร้าง DOM ตาม HTML string |
+| แนะนำให้ใช้เมื่อ | แสดงข้อมูลจากผู้ใช้, ข้อความทั่วไป | เฉพาะกับ HTML ที่ควบคุม/sanitize แล้ว (เช่นผ่าน DOMPurify) |
 
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
+## 4. Syntax / Code Examples
 
-## 2. Syntax และตัวอย่าง
-
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+### การใช้งานที่ถูกต้อง: สร้างการ์ดด้วย `createElement` + `textContent`
 
 ```ts
-const item = document.createElement("li");
-item.textContent = product.name;
-list.append(item);
+interface Task {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
+function createTaskElement(task: Task): HTMLLIElement {
+  const li = document.createElement('li');
+  li.dataset.taskId = String(task.id);
+
+  const titleSpan = document.createElement('span');
+  // ปลอดภัยแม้ task.title จะมีอักขระ <script> หรือ <b>
+  titleSpan.textContent = task.title;
+
+  const badge = document.createElement('span');
+  badge.textContent = task.done ? 'เสร็จแล้ว' : 'กำลังทำ';
+
+  li.append(titleSpan, ' ', badge);
+  return li;
+}
+
+function renderTaskList(container: HTMLUListElement, tasks: readonly Task[]): void {
+  const fragment = document.createDocumentFragment();
+  for (const task of tasks) {
+    fragment.appendChild(createTaskElement(task));
+  }
+  container.replaceChildren(fragment);
+}
 ```
 
-**สิ่งที่ควรสังเกต**
+### ตัวอย่างข้อผิดพลาดด้านความปลอดภัยและ TypeScript
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+```ts
+function unsafeRenderComment(box: HTMLElement, userComment: string): void {
+  // ⚠️ อันตราย XSS: ถ้า userComment เป็น "<img src=x onerror=alert(1)>" โค้ดจะรันทันที!
+  box.innerHTML = `<p>${userComment}</p>`;
+}
 
-## 3. Guided Practice
+// ❌ Error: Type 'string | null' is not assignable to type 'string'.
+// สาเหตุ: el.textContent มี Type เป็น string | null เมื่ออ่านค่าออกมา
+function getUpperText(el: HTMLElement): string {
+  return el.textContent.toUpperCase();
+}
 
-ทำตามลำดับใน VS Code:
+// ✅ แก้ไขโดยใช้ Nullish Coalescing
+function getUpperTextSafe(el: HTMLElement): string {
+  return (el.textContent ?? '').toUpperCase();
+}
+```
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+## 5. Guided Practice
 
-## 4. Common Mistakes
+1. สร้างไฟล์ `03-render-dom.ts` ในโฟลเดอร์ `week-07-dom-forms`
+2. เขียนฟังก์ชัน `renderTaskList` ตามตัวอย่างโดยใช้ `document.createElement`, `textContent` และ `replaceChildren`
+3. ทดลองส่งข้อมูล `{ id: 99, title: '<script>alert("XSS")</script>', done: false }` เข้าไป แล้วเปิดดูใน Browser ว่าข้อความถูกแสดงเป็นตัวอักษรธรรมดาโดยไม่รัน script
+4. ลองอ่าน `el.textContent.trim()` เพื่อสังเกต Error `possibly 'null'` จาก `tsc --noEmit` แล้วแก้ด้วย `?? ''`
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+## 6. Common Mistakes
 
-## 5. Exercise
+- นำข้อมูลที่ผู้ใช้พิมพ์หรือข้อมูลจาก API มาต่อ String ใส่ `innerHTML` โดยไม่ sanitize
+- เรียก `container.appendChild(...)` ใน loop โดยไม่เคลียร์ของเก่าออกก่อน ทำให้รายการซ้ำซ้อนเมื่อ re-render (ใช้ `container.replaceChildren(fragment)` จะสะอาดกว่า)
+- ลืมว่า `el.textContent` ตอน **อ่านค่า** มี Type เป็น `string | null`
+- สร้าง HTML ยาวๆ ด้วย `innerHTML` จนทำให้ Event Listeners ที่ผูกไว้กับ element ลูกเดิมหลุดหายไปหมดทุกครั้งที่อัปเดต
 
-สร้าง renderProducts สำหรับ Product[] เพิ่ม Empty State และปุ่มลบสินค้า
+## 7. Exercises
 
-**ข้อกำหนด:**
+1. เขียนฟังก์ชัน `createBadge(label: string, tone: 'ok' | 'warn'): HTMLSpanElement` โดยใช้ `createElement` และ `textContent`
+2. เขียนฟังก์ชัน `renderEmptyState(container: HTMLElement, message: string): void` ที่ล้างเนื้อหาเดิมด้วย `replaceChildren` แล้วใส่ `<p>` ที่มีข้อความ
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+## 8. Challenge
 
-## 6. Challenge
+สร้างฟังก์ชัน `renderProductCards(container: HTMLElement, products: readonly { id: number; name: string; price: number }[]): void` ที่สร้าง `<article>` พร้อมหัวข้อ ราคา และปุ่ม "เลือก" (`data-product-id`) ด้วย `createElement` และ `DocumentFragment` โดยไม่ใช้ `innerHTML` เลย และรัน `npx tsc --noEmit` ผ่าน 0 errors
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+## 9. Quiz
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+1. เหตุใด `textContent` จึงปลอดภัยกว่า `innerHTML` เมื่อแสดงข้อความที่ผู้ใช้กรอก?
+   - A. เพราะ `textContent` ลบตัวอักษรภาษาไทยออกทั้งหมด
+   - B. เพราะ `textContent` แสดงข้อความเป็น Text ล้วน ไม่ตีความเป็น HTML หรือรัน Script
+   - C. เพราะ `textContent` เข้ารหัสข้อมูลเป็น Base64 อัตโนมัติ
+   - D. เพราะ `innerHTML` ใช้กับ `<div>` ไม่ได้
 
-## 7. Knowledge Check
+2. Method ใดช่วยล้างลูกเดิมทั้งหมดใน container แล้วแทนที่ด้วยชุด Node ใหม่ในคำสั่งเดียว?
+   - A. `container.push()`
+   - B. `container.replaceChildren(fragment)`
+   - C. `container.cloneNode()`
+   - D. `container.remove()`
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+3. เมื่ออ่านค่า `element.textContent` ใน TypeScript Strict Mode ค่าที่ได้มี Type เป็นอะไร?
+   - A. `string`
+   - B. `string | null`
+   - C. `HTMLElement`
+   - D. `void`
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+**เฉลย:** 1-B, 2-B, 3-B
 
-## 8. Summary
+## 10. Summary
 
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
-
-## เกณฑ์ผ่านบทเรียน
-
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+การสร้างและอัปเดต DOM อย่างปลอดภัยควรเริ่มจาก `document.createElement`, `textContent` และ `DocumentFragment` + `replaceChildren` เพื่อป้องกันช่องโหว่ XSS และรักษาความสะอาดของ DOM พร้อมจัดการค่า `string | null` ให้ครบถ้วน

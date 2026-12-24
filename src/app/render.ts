@@ -1,10 +1,11 @@
 import { renderSiteLayout } from './layouts/site-layout';
 import { resolveRoute } from './router/router';
 import { updateScrollProgress } from './scroll-progress';
-import { renderButtonLink, renderCard, renderEmptyState } from './ui/components';
+import { renderBadge, renderButtonLink, renderCard, renderEmptyState } from './ui/components';
 import { renderLessonDetail } from '../features/lessons/lesson-detail';
 import { renderModuleDetail } from '../features/modules/module-detail';
 import { renderModuleList } from '../features/modules/module-list';
+import { renderInstructorRubric, renderProjectDetail } from '../features/projects/project-detail';
 
 export function renderApp(root: HTMLElement): void {
   const activePath = window.location.hash.startsWith('#/')
@@ -25,6 +26,12 @@ export function renderApp(root: HTMLElement): void {
       break;
     case 'lesson-detail':
       content = renderLessonDetail(route.slug);
+      break;
+    case 'project-detail':
+      content = renderProjectDetail(route.slug);
+      break;
+    case 'instructor-rubric':
+      content = renderInstructorRubric();
       break;
     case 'not-found':
       content = renderEmptyState({
@@ -54,7 +61,11 @@ function renderHome(): string {
             ${renderButtonLink({ href: '/modules', label: 'เข้าสู่บทเรียน', variant: 'primary', className: 'px-6 py-3 text-base' })}
             ${renderButtonLink({ href: '/modules/html-css-foundations', label: 'เริ่ม Phase 1', variant: 'outline-light', className: 'px-6 py-3 text-base' })}
           </div>
-          <div class="mt-12 flex flex-wrap gap-x-8 gap-y-4 text-sm text-hero-muted"><span>12 Modules</span><span>12 สัปดาห์</span><span>VS Code Labs</span></div>
+          <div class="mt-10 flex flex-wrap gap-2.5">
+            ${renderBadge({ label: '12 Modules', tone: 'brand', className: 'border border-brand-500/20 px-3.5 py-1.5' })}
+            ${renderBadge({ label: '12 สัปดาห์', tone: 'neutral', className: 'border border-line px-3.5 py-1.5' })}
+            ${renderBadge({ label: 'VS Code Labs', tone: 'success', className: 'border border-success/20 px-3.5 py-1.5' })}
+          </div>
         </div>
         <div class="rounded-2xl border border-line bg-code-bg p-5 text-code-foreground shadow-xl">
           <div class="flex items-center justify-between border-b border-line pb-4"><div class="flex items-center gap-2"><span class="size-3 rounded-full bg-danger"></span><span class="size-3 rounded-full bg-warning"></span><span class="size-3 rounded-full bg-success"></span></div><span class="font-mono text-xs text-muted">student.ts</span></div>

@@ -7,6 +7,7 @@ export function renderSiteLayout(content: string, activePath: string): string {
   const currentTheme = getStoredTheme();
   const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
   const toggleLabel = currentTheme === 'dark' ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด';
+  const showScrollProgress = activePath.startsWith('/lessons/');
 
   const navLink = (href: string, label: string): string => {
     const active = activePath === href || (href === '/modules' && activePath.startsWith('/modules/'));
@@ -39,17 +40,19 @@ export function renderSiteLayout(content: string, activePath: string): string {
             </button>
           </div>
         </div>
-        <div
-          class="h-1 w-full bg-line/60"
-          role="progressbar"
-          aria-label="ความคืบหน้าการอ่านหน้านี้"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-          data-scroll-progress-track
-        >
-          <div class="h-full w-0 bg-linear-to-r from-brand-500 via-brand-600 to-success transition-[width] duration-75" data-scroll-progress-bar></div>
-        </div>
+        ${showScrollProgress ? `
+          <div
+            class="h-1 w-full bg-line/60"
+            role="progressbar"
+            aria-label="ความคืบหน้าการอ่านหน้านี้"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            data-scroll-progress-track
+          >
+            <div class="h-full w-0 bg-linear-to-r from-brand-500 via-brand-600 to-success transition-[width] duration-75" data-scroll-progress-bar></div>
+          </div>
+        ` : ''}
       </header>
       <main id="main-content" class="min-h-[calc(100vh-140px)]">${content}</main>
       <footer class="border-t border-line bg-surface">

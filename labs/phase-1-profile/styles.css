@@ -1,0 +1,104 @@
+/* TODO 1: กำหนด CSS Variables ตามบทบาทสี */
+:root {
+  --color-canvas: #f6f8fc;
+  --color-surface: #ffffff;
+  --color-text: #101827;
+  --color-muted: #526075;
+  --color-border: #dce3ee;
+  --color-brand: #2864d5;
+}
+
+/* TODO 2: ตั้งค่า Global Box Sizing และ Typography พื้นฐาน */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.7;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* TODO 3: สร้าง Container ที่ยืดหยุ่นด้วย min() */
+.container {
+  width: min(100% - 2rem, 68rem);
+  margin-inline: auto;
+}
+
+/* TODO 4: จัด Header ด้วย Flexbox + flex-wrap + gap */
+.site-header {
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.nav-list a,
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  color: var(--color-brand);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* TODO 5: ปรับขนาดหัวเรื่องด้วย clamp() และย่อหน้าด้วย 65ch */
+.section {
+  padding-block: 2rem;
+}
+
+.hero-title {
+  margin-top: 0;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.25;
+}
+
+.lead {
+  max-width: 65ch;
+  color: var(--color-muted);
+}
+
+/* TODO 6: จัด Project Grid ด้วย CSS Grid (auto-fit + minmax) */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.card {
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background-color: var(--color-surface);
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  padding-block: 1.5rem;
+  color: var(--color-muted);
+}

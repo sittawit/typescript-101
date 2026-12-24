@@ -1,100 +1,143 @@
-# Lesson 03.2: Interface และ Type Alias
+# Interface และ Type Alias
 
-**เวลาเรียนในห้อง:** 40 นาที  
-**Module:** 03 — Functions & Advanced Types
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- ใช้ `interface` และ `type` (Type Alias) เพื่อตั้งชื่อให้โครงสร้างข้อมูลได้
+- ขยายโครงสร้างข้อมูลด้วย `interface ... extends` และ Intersection Type (`&`) ได้
+- อธิบายความแตกต่างระหว่าง `interface` กับ `type` และเลือกใช้ให้เหมาะกับงานได้
+- แก้ไข Type Error จากการขยายโครงสร้างที่มีชื่อ property ขัดแย้งกันได้
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด ใช้ Interface, extends, Union และ Type Composition ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบ Lesson 01 (`Function Types และ Callback`) และเข้าใจ Object Types จากสัปดาห์ที่ 5
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+ใน TypeScript ทั้ง `interface` และ `type` ใช้กำหนดรูปร่างของ Object ได้เหมือนกัน แต่แต่ละแบบมีความสามารถเฉพาะตัวที่ต่างกัน:
 
-## 1. Concept
+### ตารางเปรียบเทียบ `interface` vs `type`
 
-ใช้ Interface, extends, Union และ Type Composition
+| ความสามารถ | `interface` | `type` (Type Alias) |
+|---|---|---|
+| กำหนดโครงสร้าง Object | ได้ | ได้ |
+| Union (`A \| B`), Primitive, Tuple | **ไม่ได้** | **ได้** (จุดเด่นหลักของ `type`) |
+| การสืบทอด / ขยาย | `interface Admin extends User` | `type Admin = User & { ... }` (Intersection) |
+| Declaration Merging (ประกาศชื่อซ้ำเพื่อรวม) | ได้ (เช่น ขยาย global `Window`) | ไม่ได้ (แจ้ง Duplicate identifier) |
 
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
+**แนวทางการเลือกใช้ในโปรเจกต์**:
+- ใช้ **`interface`** สำหรับโครงสร้าง Object / Domain Models / Component Props ที่อาจขยายต่อด้วย `extends`
+- ใช้ **`type`** สำหรับ Union (`'loading' | 'success'`), Function Types และ Type Composition (`&`, Utility Types)
 
-## 2. Syntax และตัวอย่าง
+## 4. Syntax / Code Examples
 
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+### การใช้งานที่ถูกต้อง (Correct Usage)
 
 ```ts
-interface User { id: number; name: string; }
-interface Admin extends User { permissions: string[]; }
-type Identifier = string | number;
+// Domain Model ด้วย interface
+interface BaseEntity {
+  readonly id: string;
+  createdAt: string;
+}
+
+interface LessonItem extends BaseEntity {
+  title: string;
+  durationMinutes: number;
+}
+
+// Composition และ Union ด้วย type
+type PublishState = 'draft' | 'published';
+
+type PublishedLesson = LessonItem & {
+  status: PublishState;
+  publishedBy: string;
+};
+
+const lesson: PublishedLesson = {
+  id: '03-02',
+  createdAt: '2026-12-24',
+  title: 'Interface และ Type Alias',
+  durationMinutes: 40,
+  status: 'published',
+  publishedBy: 'Instructor',
+};
+
+console.log(lesson);
 ```
 
-**สิ่งที่ควรสังเกต**
+### ตัวอย่าง TypeScript Error ที่พบบ่อย
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+```ts
+interface User {
+  id: number;
+  name: string;
+}
 
-## 3. Guided Practice
+// ❌ Error: Interface 'Admin' incorrectly extends interface 'User'.
+// Types of property 'id' are incompatible. Type 'string' is not assignable to type 'number'.
+// สาเหตุ: ขยาย interface แล้วเปลี่ยน type ของ property ชื่อเดิมให้ขัดแย้งกัน
+interface Admin extends User {
+  id: string;
+  permissions: string[];
+}
 
-ทำตามลำดับใน VS Code:
+// ⚠️ ข้อควรระวังกับ Intersection (&) ที่ขัดแย้งกัน:
+// id จะกลายเป็น `number & string` ซึ่งก็คือ `never` (สร้างค่าจริงไม่ได้!)
+type Conflicted = { id: number } & { id: string };
+```
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+## 5. Guided Practice
 
-## 4. Common Mistakes
+1. สร้างไฟล์ `02-interfaces-types.ts` ในโฟลเดอร์ `week-06-functions`
+2. สร้าง `interface UserProfile` (`id: number`, `name: string`, `email: string`) และ `interface InstructorProfile extends UserProfile` ที่เพิ่ม `courses: string[]`
+3. สร้าง `type AccountStatus = 'active' | 'suspended'` และ `type AccountRecord = UserProfile & { status: AccountStatus }`
+4. ทดลองเขียน `interface BadProfile extends UserProfile { id: string }` แล้วรัน `npx tsc --noEmit` เพื่อดู Error ที่เกิดขึ้น
+5. แก้ไขให้ถูกต้องและทดสอบสร้างตัวแปรจาก `InstructorProfile` และ `AccountRecord`
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+## 6. Common Mistakes
 
-## 5. Exercise
+- สลับใช้ `interface` กับ `type` แบบสุ่มในไฟล์เดียวกันโดยไม่มีแนวทางที่สม่ำเสมอ
+- พยายามใช้ `interface` กับ Union Type (เช่น `interface Status = 'a' | 'b'` ซึ่งผิด syntax ต้องใช้ `type`)
+- ใช้ Intersection (`&`) รวมสอง Type ที่มี property ชื่อเดียวกันแต่ Type ต่างกัน จน property นั้นกลายเป็น `never`
+- คัดลอก properties เดิมซ้ำๆ แทนที่จะใช้ `extends` หรือ `&`
 
-ออกแบบ Product, ProductPreview ด้วย Pick และ Role Union โดยเลือกโครงสร้างให้เหมาะสม
+## 7. Exercises
 
-**ข้อกำหนด:**
+1. สร้าง `interface BaseResponse` (`ok: boolean`, `timestamp: number`) และขยายเป็น `interface UserResponse extends BaseResponse` ที่มี `userName: string`
+2. สร้าง `type ApiMethod = 'GET' | 'POST' | 'DELETE'` และ `type RequestConfig = { url: string; method: ApiMethod }`
+3. สร้างฟังก์ชัน `createRequest(config: RequestConfig): string` ที่คืนข้อความสรุป Method และ URL
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+## 8. Challenge
 
-## 6. Challenge
+ออกแบบโครงสร้างข้อมูลสำหรับระบบโพสต์บทความ:
+- `interface Timestamps` (`createdAt: string`, `updatedAt?: string`)
+- `interface Author` (`id: number`, `displayName: string`)
+- `interface Article extends Timestamps` (`slug: string`, `title: string`, `author: Author`)
+- `type ArticleSummary = Pick<Article, 'slug' | 'title'> & { status: 'draft' | 'live' }` (หรือระบุ field เองหากยังไม่ใช้ `Pick`)
+- เขียนฟังก์ชันรับ `Article` แล้วแปลงเป็น `ArticleSummary` โดย `npx tsc --noEmit` ผ่าน 0 errors
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+## 9. Quiz
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+1. กรณีใดที่ **ต้องใช้ `type`** และไม่สามารถใช้ `interface` แทนได้?
+   - A. การกำหนดโครงสร้าง Object ของ User
+   - B. การประกาศ Union Type เช่น `'idle' | 'loading' | 'done'`
+   - C. การระบุ property แบบ `readonly`
+   - D. การระบุ Optional Property (`?`)
 
-## 7. Knowledge Check
+2. หาก `interface A` มี `id: number` และ `interface B extends A` พยายามกำหนด `id: string` จะเกิดอะไรขึ้น?
+   - A. `id` ใน `B` จะกลายเป็น `number | string`
+   - B. TypeScript แจ้ง Error เพราะ `id` ขัดแย้งกับ `interface A`
+   - C. `B` จะลบ `id` ของ `A` ทิ้งโดยอัตโนมัติ
+   - D. คอมไพล์ผ่านโดยไม่มีคำเตือน
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+3. การรวม Type ด้วย `{ a: string } & { b: number }` เรียกว่าอะไร?
+   - A. Union Type
+   - B. Literal Type
+   - C. Intersection Type
+   - D. Tuple Type
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+**เฉลย:** 1-B, 2-B, 3-C
 
-## 8. Summary
+## 10. Summary
 
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
-
-## เกณฑ์ผ่านบทเรียน
-
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+ทั้ง `interface` และ `type` ใช้สร้าง Type ของ Object ได้ โดย `interface` เด่นเรื่องการสืบทอดด้วย `extends` สำหรับ Domain Models ส่วน `type` ยืดหยุ่นกว่าสำหรับ Union, Function Types และ Intersection (`&`) การเลือกใช้อย่างสม่ำเสมอช่วยให้โค้ดอ่านและขยายต่อได้ง่าย

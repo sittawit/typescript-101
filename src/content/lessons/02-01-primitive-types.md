@@ -1,100 +1,132 @@
-# Lesson 02.1: Primitive Types และ Literal Types
+# Primitive Types และ Literal Types
 
-**เวลาเรียนในห้อง:** 35 นาที  
-**Module:** 02 — Type System Fundamentals
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- ระบุและใช้งาน Primitive Types พื้นฐาน (`string`, `number`, `boolean`, `null`, `undefined`) ใน TypeScript Strict Mode ได้
+- ใช้ **Literal Types** และ **Literal Union** จำกัดค่าที่เป็นไปได้ของตัวแปรและพารามิเตอร์แทน `string` กว้างๆ ได้
+- อธิบายความแตกต่างระหว่าง `null`/`undefined` ใน `strictNullChecks: true` และป้องกัน Error `Object is possibly 'undefined'` ได้
+- อ่านและแก้ไข TypeScript Error ที่เกิดจากการส่งค่าผิด Type หรือนอกเหนือจาก Literal ที่กำหนดได้
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด กำหนด string, number, boolean และจำกัดค่าด้วย Literal Union ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบสัปดาห์ที่ 4 (`JavaScript Review & TypeScript Introduction`): เข้าใจ `tsc --noEmit`, Type Inference และ Type Annotation
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+ข้อมูลพื้นฐานที่สุดใน JavaScript และ TypeScript คือ **Primitive Types** แต่ใน TypeScript เราสามารถเจาะจงลงไปได้อีกขั้นด้วย **Literal Types** เพื่อบอกคอมไพเลอร์ว่าค่าที่รับได้ไม่ได้เป็นแค่ "ข้อความใดๆ" แต่ต้องเป็น "คำที่กำหนดไว้เท่านั้น"
 
-## 1. Concept
+### Primitive Types ที่พบบ่อย
 
-กำหนด string, number, boolean และจำกัดค่าด้วย Literal Union
+| Type | ตัวอย่างค่า | ข้อควรระวังใน TypeScript Strict Mode |
+|---|---|---|
+| `string` | `'Bangkok'`, `"TS"` | อย่าใช้ `String` (ตัวพิมพ์ใหญ่) ให้ใช้ `string` เสมอ |
+| `number` | `42`, `3.14` | รวมทั้งจำนวนเต็มและทศนิยม (ไม่มี `int`/`float` แยก) |
+| `boolean` | `true`, `false` | ใช้เฉพาะค่าความจริง ไม่ใช่ `1`/`0` |
+| `null` / `undefined` | `null`, `undefined` | เมื่อเปิด `strict: true` จะไม่สามารถส่ง `null` ให้ตัวแปร `string` ตรงๆ ได้ |
 
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
+### จาก `string` กว้างๆ สู่ Literal Union
 
-## 2. Syntax และตัวอย่าง
+หากเรากำหนด `let role: string = 'admin'` ผู้ใช้อาจพิมพ์ผิดเป็น `'admn'` โดย TypeScript ไม่เตือน แต่ถ้าใช้ **Literal Union**:
+```ts
+type UserRole = 'admin' | 'editor' | 'viewer';
+```
+TypeScript จะตรวจทันทีตั้งแต่ตอนพิมพ์ใน VS Code ว่าค่าที่ส่งมาตรงกับ 1 ใน 3 คำนี้หรือไม่
 
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+## 4. Syntax / Code Examples
+
+### การใช้งานที่ถูกต้อง (Correct Usage)
 
 ```ts
-type OrderStatus = "draft" | "paid" | "shipped";
-let status: OrderStatus = "paid";
-const price: number = 1200;
+type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled';
+
+const courseName: string = 'TypeScript 101';
+const weekCount: number = 12;
+const isPublished: boolean = true;
+
+function canEditContent(role: 'admin' | 'editor' | 'viewer'): boolean {
+  return role === 'admin' || role === 'editor';
+}
+
+function formatDiscount(discount: number | null): string {
+  if (discount === null) {
+    return 'ไม่มีส่วนลด';
+  }
+  return `ลด ${discount}%`;
+}
+
+const currentStatus: OrderStatus = 'paid';
+console.log(courseName, weekCount, isPublished, canEditContent('editor'), formatDiscount(null), currentStatus);
 ```
 
-**สิ่งที่ควรสังเกต**
+### ตัวอย่าง TypeScript Error ที่พบบ่อย
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+```ts
+type OrderStatus = 'pending' | 'paid' | 'shipped';
 
-## 3. Guided Practice
+// ❌ Error: Type '"complete"' is not assignable to type 'OrderStatus'.
+// สาเหตุ: พิมพ์ชื่อสถานะผิดจากรายการที่กำหนดไว้ใน Literal Union
+const status: OrderStatus = 'complete';
 
-ทำตามลำดับใน VS Code:
+// ❌ Error: Argument of type 'string' is not assignable to parameter of type 'OrderStatus'.
+// สาเหตุ: ตัวแปร let ที่ไม่มี type annotation จะถูก infer เป็น string กว้างๆ
+let rawStatus = 'paid';
+function updateStatus(next: OrderStatus): void {
+  console.log(next);
+}
+updateStatus(rawStatus); // แก้ได้โดยใช้ `const rawStatus = 'paid'` หรือระบุ `let rawStatus: OrderStatus = 'paid'`
+```
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+## 5. Guided Practice
 
-## 4. Common Mistakes
+1. สร้างโฟลเดอร์ `week-05-types` ใน VS Code และตั้งค่า `tsconfig.json` โดยเปิด `"strict": true`
+2. สร้างไฟล์ `01-primitives.ts` แล้วประกาศ `type UserRole = 'admin' | 'member' | 'guest'` และ `type ProductStatus = 'draft' | 'active' | 'archived'`
+3. เขียนฟังก์ชัน `getRoleBadge(role: UserRole): string` และทดลองเรียกใช้ด้วยค่าที่ถูกต้องและค่าที่พิมพ์ผิด
+4. รัน `npx tsc --noEmit` เพื่อดูข้อความ Error เมื่อส่งค่าที่ไม่อยู่ใน Union หรือส่ง `null` ให้ `string`
+5. ทดลองเปลี่ยน `let role = 'admin'` เป็น `const role = 'admin'` แล้วสังเกต Type ที่ VS Code อนุมานให้เมื่อเอาเมาส์ไปชี้
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+## 6. Common Mistakes
 
-## 5. Exercise
+- ใช้ `string` กว้างๆ กับค่าสถานะ (เช่น `'loading'`, `'success'`, `'error'`) แทนที่จะใช้ Literal Union ทำให้พิมพ์ผิดได้โดยไม่รู้ตัว
+- ใช้ `String`, `Number`, `Boolean` (Wrapper Object ตัวพิมพ์ใหญ่) แทน `string`, `number`, `boolean`
+- ประกาศตัวแปรด้วย `let` เพื่อเก็บค่า Literal แล้วส่งเข้าฟังก์ชันที่รับ Literal Union จนเกิด Error `string is not assignable to ...`
+- ปิด `strictNullChecks` เพื่อหนี Error `null`/`undefined` แทนที่จะเขียน `if (value === null)` ดักไว้
 
-สร้าง ProductStatus และ UserRole ที่อนุญาตเฉพาะค่าที่กำหนด แล้วทดลองใส่ค่าที่ไม่อยู่ใน Union
+## 7. Exercises
 
-**ข้อกำหนด:**
+1. สร้าง `type ThemeMode = 'light' | 'dark'` และฟังก์ชัน `getThemeLabel(mode: ThemeMode): string` ที่คืน `'โหมดสว่าง'` หรือ `'โหมดมืด'`
+2. สร้างฟังก์ชัน `greetUser(name: string | null): string` ที่คืน `'สวัสดีผู้เยี่ยมชม'` เมื่อ `name` เป็น `null` และคืน `'สวัสดี ' + name` เมื่อมีชื่อ
+3. ทดลองส่ง `undefined` ให้ `greetUser` และบันทึกข้อความ Error จาก `tsc --noEmit`
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+## 8. Challenge
 
-## 6. Challenge
+ออกแบบ Type และฟังก์ชันสำหรับระบบจัดการสถานะบทเรียน:
+- `type LessonStatus = 'locked' | 'in_progress' | 'completed'`
+- ฟังก์ชัน `canStartQuiz(status: LessonStatus, score: number | null): boolean` ที่คืน `true` เฉพาะเมื่อ `status !== 'locked'` และ (`score === null` หรือ `score < 80`)
+- ห้ามใช้ `any` และต้องรัน `npx tsc --noEmit` ผ่านโดยไม่มี Error
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+## 9. Quiz
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+1. ข้อใดคือการประกาศ Literal Union สำหรับสถานะคำสั่งซื้อที่ถูกต้อง?
+   - A. `type Status = string | number;`
+   - B. `type Status = 'pending' | 'paid' | 'cancelled';`
+   - C. `const Status = ['pending', 'paid'];`
+   - D. `type Status = String;`
 
-## 7. Knowledge Check
+2. เมื่อเปิด `strict: true` หากส่ง `null` ให้ฟังก์ชันที่รับพารามิเตอร์ `name: string` จะเกิดอะไรขึ้น?
+   - A. ทำงานได้ปกติโดยแปลง `null` เป็น `""`
+   - B. TypeScript แจ้ง Error เพราะ `null` ไม่ใช่ `string`
+   - C. TypeScript แปลง `name` เป็น `any` ให้อัตโนมัติ
+   - D. เกิด Error เฉพาะตอนรันใน Browser เท่านั้น
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+3. เหตุใด `let mode = 'dark'` จึงส่งเข้าฟังก์ชันที่รับ `'light' | 'dark'` ไม่ได้?
+   - A. เพราะ `let` ถูกอนุมาน Type เป็น `string` กว้างๆ ไม่ใช่ `'dark'`
+   - B. เพราะ TypeScript ไม่รองรับ `let` กับข้อความ
+   - C. เพราะ `'dark'` ต้องเขียนเป็นตัวพิมพ์ใหญ่เท่านั้น
+   - D. เพราะฟังก์ชันรับได้เฉพาะ `number`
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+**เฉลย:** 1-B, 2-B, 3-A
 
-## 8. Summary
+## 10. Summary
 
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
-
-## เกณฑ์ผ่านบทเรียน
-
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+Primitive Types (`string`, `number`, `boolean`, `null`, `undefined`) เป็นรากฐานของข้อมูลทั้งหมด การใช้ **Literal Union** ช่วยจำกัดค่าสถานะให้ปลอดภัยกว่าการใช้ `string` กว้างๆ และ `strictNullChecks` ช่วยบังคับให้เราจัดการกรณี `null`/`undefined` ก่อนใช้งานจริงเสมอ

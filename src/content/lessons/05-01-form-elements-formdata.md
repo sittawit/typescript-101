@@ -1,101 +1,129 @@
-# Lesson 05.1: Form Elements และ FormData
+# Form Elements และ FormData
 
-**เวลาเรียนในห้อง:** 40 นาที  
-**Module:** 05 — Forms & Validation
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- จัดการ `submit` event ของ `<form>` (`HTMLFormElement`) และหยุดการรีเฟรชหน้าด้วย `event.preventDefault()` ได้
+- อ่านค่าจากฟอร์มด้วย `new FormData(form)` ได้
+- อธิบาย Type **`FormDataEntryValue | null`** (`string | File | null`) และแปลงค่าเป็น `string` อย่างปลอดภัยได้
+- อ่านและแก้ไข Type Error เมื่อนำค่าจาก `formData.get(...)` ไปใช้กับฟังก์ชันที่รับ `string` ได้
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด Submit Event, preventDefault, FormData และแปลงค่าดิบ ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบ Lesson 01–03 ของสัปดาห์ที่ 7: เข้าใจ `HTMLFormElement`, `SubmitEvent` และ Null Safety
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+เมื่อผู้ใช้กดส่งฟอร์ม (คลิกปุ่ม `type="submit"` หรือกด `Enter` ในช่องกรอกข้อมูล) Browser จะส่ง `SubmitEvent` ออกมา โดยค่าเริ่มต้นฟอร์มจะรีเฟรชหน้าเว็บและส่งข้อมูลไปที่ URL เราจึงต้องเรียก **`event.preventDefault()`** ก่อนจัดการข้อมูลด้วย TypeScript
 
-## 1. Concept
+### การอ่านค่าด้วย `FormData`
 
-Submit Event, preventDefault, FormData และแปลงค่าดิบ
+แทนที่จะ `querySelector` หา `<input>` ทีละ 10 ช่อง เราสามารถใช้ `new FormData(form)` เพื่อดึงค่าจากทุก element ที่มี attribute `name` ได้ทันที แต่มีจุดสำคัญใน TypeScript:
+- `formData.get('email')` มี Return Type เป็น **`FormDataEntryValue | null`**
+- โดย `FormDataEntryValue` คือ **`string | File`** (เพราะ `<input type="file">` ก็ส่งผ่าน `FormData` เช่นกัน!)
+- ดังนั้นก่อนจะเรียก `.trim()` เราต้องตรวจว่า `typeof raw === 'string'` เสียก่อน
 
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
+## 4. Syntax / Code Examples
 
-## 2. Syntax และตัวอย่าง
-
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+### การใช้งานที่ถูกต้อง (Correct Usage)
 
 ```ts
-const data = new FormData(form);
-const name = data.get("name");
-const ageValue = data.get("age");
-if (typeof name === "string" && typeof ageValue === "string") { const age = Number(ageValue); }
+interface RegisterInput {
+  fullName: string;
+  email: string;
+  agreeTerms: boolean;
+}
+
+function getStringField(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+const form = document.querySelector<HTMLFormElement>('#register-form');
+
+form?.addEventListener('submit', (event: SubmitEvent) => {
+  event.preventDefault();
+
+  const currentForm = event.currentTarget;
+  if (!(currentForm instanceof HTMLFormElement)) return;
+
+  const formData = new FormData(currentForm);
+  const payload: RegisterInput = {
+    fullName: getStringField(formData, 'fullName'),
+    email: getStringField(formData, 'email'),
+    agreeTerms: formData.get('agreeTerms') === 'on',
+  };
+
+  console.log('Form payload:', payload);
+});
 ```
 
-**สิ่งที่ควรสังเกต**
+### ตัวอย่าง TypeScript Error ที่พบบ่อย
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+```ts
+function readEmailBroken(formData: FormData): string {
+  const email = formData.get('email');
 
-## 3. Guided Practice
+  // ❌ Error: 'email' is possibly 'null'.
+  // ❌ Error: Property 'trim' does not exist on type 'FormDataEntryValue'.
+  // Property 'trim' does not exist on type 'File'.
+  // สาเหตุ: email เป็น string | File | null จึงยังเรียก .trim() ตรงๆ ไม่ได้
+  return email.trim();
+}
 
-ทำตามลำดับใน VS Code:
+// ✅ แก้ไขโดย Narrow ด้วย typeof === 'string'
+function readEmailSafe(formData: FormData): string {
+  const email = formData.get('email');
+  return typeof email === 'string' ? email.trim() : '';
+}
+```
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+## 5. Guided Practice
 
-## 4. Common Mistakes
+1. สร้างไฟล์ `04-formdata.ts` และเพิ่ม `<form id="register-form">` ใน `index.html` โดยมี `<input name="fullName">`, `<input name="email" type="email">`, `<input name="agreeTerms" type="checkbox">` และ `<button type="submit">ส่งข้อมูล</button>`
+2. เขียน `submit` listener ที่เรียก `event.preventDefault()` แล้วอ่านค่าด้วย `new FormData(currentForm)`
+3. ลองเรียก `formData.get('email').trim()` ตรงๆ แล้วรัน `npx tsc --noEmit` เพื่ออ่าน Diagnostic
+4. สร้าง helper `getStringField(formData, key)` ตามตัวอย่าง แล้วรัน `npx tsc --noEmit` อีกครั้ง
+5. ทดลองติ๊ก/ไม่ติ๊ก checkbox `agreeTerms` แล้วสังเกตค่าที่ได้จาก `formData.get('agreeTerms')` (`'on'` หรือ `null`)
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+## 6. Common Mistakes
 
-## 5. Exercise
+- ลืมใส่ attribute `name="..."` บน `<input>` หรือ `<select>` ทำให้ `formData.get(...)` คืน `null` เสมอ
+- ลืมเรียก `event.preventDefault()` ทำให้หน้าเว็บรีโหลดหายไปตอนกดส่งฟอร์ม
+- ใช้ `as string` กับ `formData.get(...)` แทนการเช็ก `typeof value === 'string'`
+- ผูก `click` event บนปุ่ม submit แทน `submit` event บน `<form>` ทำให้ไม่ทำงานเมื่อผู้ใช้กด `Enter` ในช่องกรอก
 
-สร้างฟอร์มสมาชิกและตรวจค่าที่ได้จาก FormData ก่อนแปลงเป็น Domain Model
+## 7. Exercises
 
-**ข้อกำหนด:**
+1. สร้างฟอร์มติดต่อ (ชื่อ, อีเมล, ข้อความ) แล้วแปลง `FormData` เป็น Object `{ name: string; email: string; message: string }`
+2. เพิ่ม `<select name="topic">` ในฟอร์มและอ่านค่าที่ผู้ใช้เลือกด้วย `getStringField`
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+## 8. Challenge
 
-## 6. Challenge
+เขียน helper function `parseFormFields<K extends string>(formData: FormData, keys: readonly K[]): Record<K, string>` ที่รับรายชื่อ field `keys` แล้วคืน Object ที่มี Key ครบตาม `keys` โดยทุกค่าถูก `trim()` และผ่านการตรวจ `typeof value === 'string'` พร้อมรัน `npx tsc --noEmit` ผ่าน 0 errors
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+## 9. Quiz
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+1. Return Type ของ `formData.get('username')` ใน TypeScript คืออะไร?
+   - A. `string`
+   - B. `string | undefined`
+   - C. `FormDataEntryValue | null` (`string | File | null`)
+   - D. `HTMLInputElement | null`
 
-## 7. Knowledge Check
+2. เหตุใดจึงควรผูก event `'submit'` ที่ `<form>` แทนการผูก `'click'` ที่ `<button type="submit">`?
+   - A. เพื่อรองรับทั้งการคลิกปุ่มและการกด `Enter` ในช่องกรอกข้อมูล
+   - B. เพราะปุ่ม `<button>` ไม่มี click event
+   - C. เพราะ `'submit'` ไม่ต้องใช้ `event.preventDefault()`
+   - D. เพราะ `FormData` ใช้ได้เฉพาะใน click event
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+3. ถ้า `<input>` ไม่มี attribute `name` เมื่อเรียก `formData.get(...)` จะได้ค่าอะไร?
+   - A. ค่า `.value` ของ input นั้น
+   - B. `null`
+   - C. `""`
+   - D. Error ตอนคอมไพล์
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+**เฉลย:** 1-C, 2-A, 3-B
 
-## 8. Summary
+## 10. Summary
 
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
-
-## เกณฑ์ผ่านบทเรียน
-
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+การจัดการฟอร์มด้วย `submit` event + `event.preventDefault()` + `new FormData(form)` ช่วยให้อ่านข้อมูลทุกช่องที่มี `name` ได้สะอาด และใน TypeScript ต้อง Narrow `FormDataEntryValue | null` ด้วย `typeof value === 'string'` ก่อนนำไปใช้งานเสมอ

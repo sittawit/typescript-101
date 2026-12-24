@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intern Task Tracker — Phase 2 Homework</title>
+  </head>
+  <body>
+    <main>
+      <h1>Intern Task Tracker</h1>
+
+      <form id="task-form" novalidate>
+        <div id="form-status" role="alert" aria-live="polite"></div>
+
+        <div>
+          <label for="task-title">ชื่องาน</label>
+          <input id="task-title" name="title" type="text" aria-describedby="title-error" />
+          <p id="title-error"></p>
+        </div>
+
+        <div>
+          <label for="task-priority">ความสำคัญ</label>
+          <select id="task-priority" name="priority">
+            <option value="low">ต่ำ</option>
+            <option value="medium" selected>ปานกลาง</option>
+            <option value="high">สูง</option>
+          </select>
+        </div>
+
+        <button type="submit">เพิ่มงาน</button>
+      </form>
+
+      <section aria-label="ตัวกรองงาน">
+        <div id="filter-group" role="group" aria-label="กรองตามสถานะ">
+          <button type="button" data-filter="all">ทั้งหมด</button>
+          <button type="button" data-filter="active">กำลังทำ</button>
+          <button type="button" data-filter="completed">เสร็จแล้ว</button>
+        </div>
+        <p id="task-summary">เหลือ 0 งาน</p>
+      </section>
+
+      <ul id="task-list"></ul>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -59,6 +59,19 @@ export function renderModuleList(): string {
               <div class="grid gap-4 md:grid-cols-2">
                 ${phaseModules.map(renderModuleCard).join('')}
               </div>
+              ${phase.projectSlug && phase.projectTitle ? renderCard({
+                tag: 'a',
+                href: `/projects/${phase.projectSlug}`,
+                interactive: true,
+                className: 'flex flex-col gap-3 bg-canvas/60 p-5 sm:flex-row sm:items-center sm:justify-between',
+                content: `
+                  <div>
+                    <span class="font-mono text-xs font-semibold text-brand-600">INTERN HOMEWORK · PHASE ${String(phase.number).padStart(2, '0')}</span>
+                    <p class="mt-1 font-semibold text-ink-950">${phase.projectTitle}</p>
+                  </div>
+                  <span class="text-sm font-semibold text-brand-600">ดูโจทย์การบ้าน →</span>
+                `,
+              }) : ''}
             </section>
           `;
         }).join('')}

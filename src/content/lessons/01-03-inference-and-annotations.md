@@ -195,11 +195,13 @@ getProfileLabel(username, age)
 
 ## 10. Knowledge Check
 
-1. Type Inference หมายถึงอะไร? **การอนุมาน Type จากค่าและบริบท**
-2. เครื่องหมายที่ใช้เขียน Type Annotation คืออะไร? **Colon (`:`)**
-3. เพราะเหตุใด Function Parameter จึงควรมี Type ชัดเจน? **เพื่อกำหนด Contract ของ Function**
-4. ตัวแปร `let count = 5` อนุมานเป็น Type ใด? **`number`**
-5. ถ้า Function รับ `age: number` แล้วส่ง `'24'` จะเกิดอะไรขึ้น? **TypeScript diagnostic เพราะส่ง `string` แทน `number`**
+1. Type Inference หมายถึงอะไร?
+2. เครื่องหมายที่ใช้เขียน Type Annotation คืออะไร?
+3. เพราะเหตุใด Function Parameter จึงควรมี Type ชัดเจน?
+4. ตัวแปร `let count = 5` อนุมานเป็น Type ใด?
+5. ถ้า Function รับ `age: number` แล้วส่ง `'24'` จะเกิดอะไรขึ้น?
+
+**เฉลยสำหรับผู้เรียน:** 1) การอนุมาน Type จากค่าและบริบท, 2) Colon (`:`), 3) เพื่อกำหนด Contract ของ Function, 4) `number`, 5) TypeScript diagnostic เพราะส่ง `string` แทน `number`
 
 ## 11. Summary
 

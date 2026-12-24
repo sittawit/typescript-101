@@ -16,6 +16,13 @@ describe('resolveRoute', () => {
       name: 'lesson-detail',
       slug: '01-01-why-typescript',
     });
+    expect(resolveRoute('/projects/01-personal-profile-website')).toEqual({
+      name: 'project-detail',
+      slug: '01-personal-profile-website',
+    });
+    expect(resolveRoute('/instructor-rubric')).toEqual({
+      name: 'instructor-rubric',
+    });
   });
 
   it('normalizes trailing slashes and rejects unknown paths', () => {

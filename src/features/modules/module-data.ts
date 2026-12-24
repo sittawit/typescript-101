@@ -10,6 +10,8 @@ export interface CoursePhase {
   title: string;
   weekRange: string;
   description: string;
+  projectSlug?: string;
+  projectTitle?: string;
 }
 
 export interface LessonSummary {
@@ -38,6 +40,8 @@ export const coursePhases: CoursePhase[] = [
     title: 'Phase 1: Web Foundations — HTML & CSS',
     weekRange: 'สัปดาห์ที่ 1–3',
     description: 'วางพื้นฐาน Semantic HTML, Box Model, Sizing, Typography, Flexbox, Grid และ Mobile-first Responsive Design ก่อนเข้าสู่ TypeScript',
+    projectSlug: '01-personal-profile-website',
+    projectTitle: 'การบ้านประจำ Phase 1: Personal Profile Website',
   },
   {
     id: 'typescript-dom',
@@ -45,6 +49,8 @@ export const coursePhases: CoursePhase[] = [
     title: 'Phase 2: TypeScript Core & Browser DOM',
     weekRange: 'สัปดาห์ที่ 4–7',
     description: 'เชื่อม JavaScript สู่ TypeScript Strict Mode, ระบบ Type, Generics และการจัดการ DOM, Events และ Forms อย่างปลอดภัย',
+    projectSlug: '02-todo-application',
+    projectTitle: 'การบ้านประจำ Phase 2: Intern Task Tracker',
   },
   {
     id: 'architecture-design',

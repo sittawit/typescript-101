@@ -1,99 +1,144 @@
-# Lesson 02.2: Arrays และ Object Types
+# Arrays และ Object Types
 
-**เวลาเรียนในห้อง:** 40 นาที  
-**Module:** 02 — Type System Fundamentals
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- กำหนด Type ให้ Array ทั้งแบบ `T[]` และ `readonly T[]` ได้ถูกต้อง
+- กำหนดโครงสร้าง Object Type ด้วย Inline Type หรือ `interface` พร้อมแยก **Required** และ **Optional Properties (`?`)** ได้
+- อธิบายความหมายของ `readonly` properties และป้องกันการแก้ไขข้อมูลโดยไม่ตั้งใจได้
+- ตรวจสอบและแก้ไข Type Error เมื่อเข้าถึง Optional Property ที่อาจเป็น `undefined` ได้
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด กำหนดโครงสร้างข้อมูลด้วย Array, Object และ Optional Properties ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบ Lesson 01 (`Primitive Types และ Literal Types`): เข้าใจ `string`, `number`, `boolean`, `null` และ `undefined`
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+ในเว็บแอปพลิเคชันจริง ข้อมูลส่วนใหญ่ไม่ได้มาเป็นค่าเดี่ยวๆ แต่มาเป็น **Object** (เช่น ข้อมูลสินค้า 1 ชิ้น) และ **Array ของ Object** (เช่น รายการสินค้าทั้งหมดในตะกร้า)
 
-## 1. Concept
+### วิธีเขียน Array Types
 
-กำหนดโครงสร้างข้อมูลด้วย Array, Object และ Optional Properties
+- `string[]` หรือ `Array<string>`: Array ของข้อความ (แบบ `T[]` อ่านกระชับและนิยมใช้ทั่วไป)
+- `readonly string[]`: Array ที่อ่านได้อย่างเดียว ห้าม `.push()`, `.pop()` หรือแก้สมาชิกภายใน
 
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
+### Object Types และ Optional Properties (`?`)
 
-## 2. Syntax และตัวอย่าง
+ใน Object เราสามารถระบุว่า property ใด **ต้องมีเสมอ** และ property ใด **จะมีหรือไม่มีก็ได้ (Optional)** ด้วยเครื่องหมาย `?`:
+```ts
+interface Product {
+  readonly id: number;
+  name: string;
+  price: number;
+  description?: string; // มีค่าเป็น string | undefined
+}
+```
+เมื่อเข้าถึง `product.description` ใน Strict Mode TypeScript จะถือว่าค่านี้อาจเป็น `undefined` จึงต้องตรวจสอบก่อนเรียกใช้ method ของ `string` (เช่น `.toUpperCase()`)
 
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+## 4. Syntax / Code Examples
+
+### การใช้งานที่ถูกต้อง (Correct Usage)
 
 ```ts
-interface Product { id: number; name: string; price: number; description?: string; }
-const products: Product[] = [{ id: 1, name: "Keyboard", price: 1200 }];
+interface Product {
+  readonly id: number;
+  name: string;
+  price: number;
+  description?: string;
+}
+
+const products: readonly Product[] = [
+  { id: 1, name: 'Mechanical Keyboard', price: 2490, description: 'Thai/EN Keycaps' },
+  { id: 2, name: 'USB-C Cable', price: 290 },
+];
+
+function formatProductLabel(product: Product): string {
+  const detail = product.description ? ` — ${product.description}` : '';
+  return `${product.name} (${product.price} บาท)${detail}`;
+}
+
+function getProductNames(items: readonly Product[]): string[] {
+  return items.map((item) => item.name);
+}
+
+console.log(products.map(formatProductLabel));
+console.log(getProductNames(products));
 ```
 
-**สิ่งที่ควรสังเกต**
+### ตัวอย่าง TypeScript Error ที่พบบ่อย
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+```ts
+interface Product {
+  readonly id: number;
+  name: string;
+  price: number;
+  description?: string;
+}
 
-## 3. Guided Practice
+const item: Product = { id: 1, name: 'Mouse', price: 790 };
 
-ทำตามลำดับใน VS Code:
+// ❌ Error: Cannot assign to 'id' because it is a read-only property.
+// สาเหตุ: พยายามแก้ค่า property ที่ประกาศเป็น readonly
+item.id = 2;
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+// ❌ Error: 'item.description' is possibly 'undefined'.
+// สาเหตุ: description เป็น Optional Property จึงอาจไม่มีค่า
+console.log(item.description.toUpperCase());
 
-## 4. Common Mistakes
+// ✅ แก้ไขด้วย Optional Chaining และ Nullish Coalescing
+console.log(item.description?.toUpperCase() ?? 'ไม่มีคำอธิบาย');
+```
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+## 5. Guided Practice
 
-## 5. Exercise
+1. สร้างไฟล์ `02-arrays-objects.ts` ในโฟลเดอร์ `week-05-types`
+2. ประกาศ `interface Student` ที่มี `readonly id: number`, `name: string`, `skills: string[]` และ `bio?: string`
+3. สร้าง `const students: Student[]` อย่างน้อย 2 คน (คนหนึ่งมี `bio` อีกคนไม่มี `bio`)
+4. เขียนฟังก์ชัน `formatStudentBio(student: Student): string` และลองเรียก `student.bio.trim()` ตรงๆ เพื่อดู Error จาก `npx tsc --noEmit`
+5. แก้ไขให้ปลอดภัยด้วย `student.bio?.trim() ?? 'ยังไม่มีข้อมูล'` แล้วรัน `npx tsc --noEmit` อีกครั้ง
 
-สร้าง Employee Interface ที่มี email เป็น Optional และ Employee[] อย่างน้อย 3 รายการ
+## 6. Common Mistakes
 
-**ข้อกำหนด:**
+- เขียน `[]` เปล่าๆ เช่น `const items = []` โดยไม่ระบุ Type ทำให้ในบางกรณี TypeScript อนุมานเป็น `never[]` หรือ `any[]`
+- ลืมตรวจสอบ `undefined` ก่อนใช้งาน Optional Property (`?`)
+- ใช้ `any[]` เพื่อเก็บข้อมูลหลายแบบแทนที่จะสร้าง `interface` ที่ชัดเจน
+- แก้ไข Array หรือ Object ที่ควรเป็น `readonly` โดยตรง จนเกิดผลข้างเคียง (Side Effects) ในส่วนอื่นของโปรแกรม
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+## 7. Exercises
 
-## 6. Challenge
+1. สร้าง `interface CourseLesson` ที่มี `slug: string`, `title: string`, `minutes: number` และ `isFree?: boolean`
+2. สร้างฟังก์ชัน `calculateTotalMinutes(lessons: readonly CourseLesson[]): number` เพื่อรวมเวลาเรียนทั้งหมด
+3. สร้างฟังก์ชัน `getFreeLessons(lessons: readonly CourseLesson[]): CourseLesson[]` ที่กรองเฉพาะบทเรียนที่ `isFree === true`
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+## 8. Challenge
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+สร้างระบบจัดการรายการสินค้าขนาดเล็ก:
+- `interface CartItem` (`readonly productId: number`, `title: string`, `price: number`, `quantity: number`, `note?: string`)
+- ฟังก์ชัน `addCartItem(cart: readonly CartItem[], newItem: CartItem): CartItem[]` ที่คืน Array ใหม่โดยไม่แก้ `cart` เดิม (ถ้ามี `productId` ซ้ำให้บวก `quantity` เพิ่ม)
+- ฟังก์ชัน `summarizeCart(cart: readonly CartItem[]): { totalItems: number; totalPrice: number }`
+- รัน `npx tsc --noEmit` ต้องผ่าน 0 errors
 
-## 7. Knowledge Check
+## 9. Quiz
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+1. การประกาศ `description?: string` ใน `interface` หมายความว่าอย่างไร?
+   - A. `description` ต้องมีค่าเป็น `string` เสมอ ห้ามเว้นว่าง
+   - B. `description` เป็น Optional Property ที่อาจมีค่าเป็น `string` หรือ `undefined`
+   - C. `description` เป็น `readonly` แก้ไขไม่ได้
+   - D. `description` สามารถใส่ค่าเป็น `number` ได้ด้วย
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+2. ถ้าต้องการป้องกันไม่ให้ฟังก์ชันเรียก `.push()` แก้ไข Array ที่ส่งเข้าไป ควรประกาศ Type ของ parameter อย่างไร?
+   - A. `items: string[]`
+   - B. `items: const string[]`
+   - C. `items: readonly string[]`
+   - D. `items: any[]`
 
-## 8. Summary
+3. เมื่อเข้าถึง `user.nickname` (ที่เป็น `nickname?: string`) อย่างปลอดภัยโดยไม่ให้เกิด Error ควรใช้วิธีใด?
+   - A. `user.nickname.toLowerCase()`
+   - B. `user.nickname?.toLowerCase() ?? 'Guest'`
+   - C. `(user.nickname as any).toLowerCase()`
+   - D. ลบ `?` ออกจาก `interface`
 
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
+**เฉลย:** 1-B, 2-C, 3-B
 
-## เกณฑ์ผ่านบทเรียน
+## 10. Summary
 
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+Array และ Object Types ช่วยให้โครงสร้างข้อมูลซับซ้อนมีรูปร่างที่ชัดเจน ใช้ `T[]` หรือ `readonly T[]` เพื่อคุมการแก้ไขข้อมูล ใช้ `?` กับข้อมูลที่ไม่บังคับ และตรวจ `undefined` ก่อนใช้งานเสมอ

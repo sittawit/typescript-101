@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>แนะนำตัว — นักศึกษาฝึกงาน</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- TODO 1: สร้าง Header ด้วย Semantic HTML (โลโก้/ชื่อ + nav ลิงก์ 4 หัวข้อ) -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand">ชื่อ-นามสกุลของคุณ</a>
+        <nav aria-label="เมนูหลัก" class="nav-list">
+          <a href="#about">เกี่ยวกับ</a>
+          <a href="#skills">ทักษะ</a>
+          <a href="#projects">ผลงาน</a>
+          <a href="#contact">ติดต่อ</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <!-- TODO 2: ส่วนแนะนำตัว (Hero / About) ใช้ max-width: 65ch -->
+      <section id="about" class="section">
+        <h1 class="hero-title">สวัสดีครับ/ค่ะ ฉันคือนักศึกษาฝึกงาน Frontend</h1>
+        <p class="lead">
+          แก้ไขข้อความนี้เพื่อแนะนำตัว เป้าหมายการฝึกงาน และสิ่งที่สนใจในสายพัฒนาเว็บไซต์
+        </p>
+      </section>
+
+      <!-- TODO 3: ส่วนทักษะ (Skills) -->
+      <section id="skills" class="section">
+        <h2>ทักษะที่กำลังฝึกฝน</h2>
+        <ul class="skill-list">
+          <li>HTML5 &amp; Semantic Elements</li>
+          <li>CSS Box Model, Flexbox &amp; Grid</li>
+          <li>Responsive Design</li>
+        </ul>
+      </section>
+
+      <!-- TODO 4: ส่วนผลงาน (Projects Grid) อย่างน้อย 3 ชิ้นด้วย <article> -->
+      <section id="projects" class="section">
+        <h2>ผลงานตัวอย่าง</h2>
+        <div class="project-grid">
+          <article class="card">
+            <h3>Project 01: Profile Card</h3>
+            <p>อธิบายรายละเอียดผลงานชิ้นแรกของคุณ</p>
+          </article>
+          <article class="card">
+            <h3>Project 02: Responsive Grid</h3>
+            <p>อธิบายรายละเอียดผลงานชิ้นที่สองของคุณ</p>
+          </article>
+          <article class="card">
+            <h3>Project 03: Article Layout</h3>
+            <p>อธิบายรายละเอียดผลงานชิ้นที่สามของคุณ</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- TODO 5: ส่วนติดต่อ (Contact) พร้อมลิงก์ที่กดง่าย >= 44px -->
+      <section id="contact" class="section">
+        <h2>ช่องทางติดต่อ</h2>
+        <p><a class="contact-link" href="mailto:intern@example.com">intern@example.com</a></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <small>© 2026 Intern Profile — Phase 1 Homework</small>
+      </div>
+    </footer>
+  </body>
+</html>

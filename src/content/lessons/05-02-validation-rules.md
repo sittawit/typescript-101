@@ -1,99 +1,147 @@
-# Lesson 05.2: Validation Rules และ Error Types
+# Validation Rules และ Error Types
 
-**เวลาเรียนในห้อง:** 45 นาที  
-**Module:** 05 — Forms & Validation
+## 1. Learning Objectives
 
-## Learning Objectives
+เมื่อจบบทเรียนนี้ ผู้เรียนสามารถ:
+- แยก **Validation Logic** ออกจากโค้ด DOM เพื่อให้อ่านง่ายและทดสอบด้วย Unit Test ได้
+- ออกแบบ Type สำหรับผลลัพธ์การตรวจสอบด้วย **Discriminated Union (`ValidationResult<T>`)** และ **Field Errors (`Partial<Record<Field, string>>`)** ได้
+- สร้างฟังก์ชันตรวจรูปแบบข้อมูลพื้นฐาน (Required, Min Length, Email, Number Range) ใน Strict Mode ได้
+- อ่านและแก้ไข Type Error เมื่อจัดการ Object ของ Error ที่ Key อาจเป็น `undefined` ได้
 
-เมื่อจบบทเรียน Intern จะสามารถ:
+## 2. Prerequisites
 
-1. อธิบายแนวคิด Required, Length, Email, Range และ Validation Result ด้วยภาษาของตนเองได้
-2. อ่านและเขียน TypeScript ที่ใช้แนวคิดนี้ได้
-3. ตรวจ Type Error และอธิบายสาเหตุได้
-4. นำแนวคิดไปใช้กับ Feature ของเว็บแอปพลิเคชันได้
+- จบ Lesson 04 (`Form Elements และ FormData`) และเข้าใจ Utility Types (`Partial`, `Record`) จากสัปดาห์ที่ 6
 
-## Prerequisites
+## 3. Concept
 
-- ผ่าน Module 01: JavaScript to TypeScript
-- ใช้ VS Code, Terminal และ TypeScript Compiler ได้
-- เปิด Project ฝึกของตนเองและรัน `npx tsc --noEmit` ได้
+ข้อผิดพลาดที่พบบ่อยคือการเขียน `if/else` ตรวจสอบฟอร์มปะปนไปกับการสั่ง `element.textContent = ...` ในไฟล์เดียวกัน ทำให้ทดสอบยากและแก้ไขยาก
 
-## 1. Concept
-
-Required, Length, Email, Range และ Validation Result
-
-หัวใจสำคัญคือ TypeScript ช่วยอธิบาย Contract ของข้อมูลและตรวจความสอดคล้องระหว่างการพัฒนา แต่ Type Annotation จะไม่ตรวจค่าจริงจาก Network, Storage หรือผู้ใช้โดยอัตโนมัติ หากเป็นข้อมูลภายนอกให้เริ่มจาก `unknown` และตรวจสอบก่อนใช้งาน
-
-## 2. Syntax และตัวอย่าง
-
-ตัวอย่างต่อไปนี้แสดงรูปแบบพื้นฐานของหัวข้อ:
+แนวทางที่ดีกว่าคือการแยก **Pure Validation Function**:
+- **Input**: รับข้อมูลดิบจากฟอร์ม (`RawFormInput`)
+- **Output**: คืนผลลัพธ์เป็น **Discriminated Union** ที่แยกชัดเจนระหว่าง "ผ่าน (พร้อมข้อมูลที่สะอาดแล้ว)" กับ "ไม่ผ่าน (พร้อมรายการ Error ของแต่ละช่อง)"
 
 ```ts
-type ValidationResult = { valid: true } | { valid: false; errors: Record<string, string> };
-function validateName(name: string): ValidationResult { return name.trim().length >= 2 ? { valid: true } : { valid: false, errors: { name: "กรุณาระบุชื่อ" } }; }
+type ValidationResult<T, E extends string> =
+  | { ok: true; data: T }
+  | { ok: false; errors: Partial<Record<E, string>> };
 ```
 
-**สิ่งที่ควรสังเกต**
+## 4. Syntax / Code Examples
 
-- Type ของข้อมูลต้องสอดคล้องกับการใช้งานจริง
-- Function ควรระบุ Contract ของ Input และ Output ให้ชัดเจน
-- หลีกเลี่ยง `any` และ Type Assertion ที่ใช้เพื่อข้ามการตรวจ
-- เมื่อข้อมูลมีหลายรูปแบบ ให้ตรวจและ Narrow Type ก่อนเข้าถึง Property
+### การใช้งานที่ถูกต้อง: Pure Validation Module
 
-## 3. Guided Practice
+```ts
+export interface SignupInput {
+  fullName: string;
+  email: string;
+  ageText: string;
+}
 
-ทำตามลำดับใน VS Code:
+export interface ValidatedSignup {
+  fullName: string;
+  email: string;
+  age: number;
+}
 
-1. สร้างไฟล์ TypeScript สำหรับหัวข้อนี้ในโฟลเดอร์ Module ของตนเอง
-2. พิมพ์ตัวอย่างและรัน `npx tsc --noEmit`
-3. ทดลองเปลี่ยน Type หรือส่งค่าที่ไม่ตรง Contract เพื่อสร้าง Diagnostic
-4. อ่านตำแหน่งและข้อความ Error แล้วแก้ที่สาเหตุ
-5. อธิบายให้เพื่อนร่วมทีมฟังว่า Type ที่กำหนดช่วยป้องกันความผิดพลาดอย่างไร
+export type SignupField = keyof SignupInput;
+export type SignupErrors = Partial<Record<SignupField, string>>;
 
-## 4. Common Mistakes
+export type SignupValidationResult =
+  | { ok: true; data: ValidatedSignup }
+  | { ok: false; errors: SignupErrors };
 
-- ใช้ `any` เพื่อปิด Type Error แทนการออกแบบ Type ให้ถูกต้อง
-- ใช้ `as` โดยไม่ตรวจข้อมูลจริง โดยเฉพาะข้อมูลจาก API หรือ LocalStorage
-- ใช้ Non-null Assertion (`!`) โดยไม่พิจารณาว่าค่านั้นอาจไม่มี
-- เขียน Type ซ้ำหลายจุดแทนการสร้าง Domain Type ที่มีความหมาย
-- ทดสอบเฉพาะกรณีปกติและไม่ตรวจ Empty, Invalid หรือ Boundary Cases
+export function validateSignup(input: SignupInput): SignupValidationResult {
+  const errors: SignupErrors = {};
+  const fullName = input.fullName.trim();
+  const email = input.email.trim();
+  const age = Number(input.ageText);
 
-## 5. Exercise
+  if (fullName.length < 2) {
+    errors.fullName = 'กรุณากรอกชื่ออย่างน้อย 2 ตัวอักษร';
+  }
+  if (!email.includes('@') || !email.includes('.')) {
+    errors.email = 'รูปแบบอีเมลไม่ถูกต้อง';
+  }
+  if (!Number.isInteger(age) || age < 13 || age > 120) {
+    errors.ageText = 'กรุณากรอกอายุเป็นจำนวนเต็มระหว่าง 13–120 ปี';
+  }
 
-เพิ่ม Email, Age และ Password Rules โดยทดสอบค่าปกติ ค่าว่าง และค่าขอบเขต
+  if (Object.keys(errors).length > 0) {
+    return { ok: false, errors };
+  }
 
-**ข้อกำหนด:**
+  return { ok: true, data: { fullName, email, age } };
+}
+```
 
-- ใช้ TypeScript Strict Mode
-- ไม่ใช้ `any`, `@ts-ignore` หรือปิด `strict`
-- ระบุ Type ของ Function Parameters และ Return Values ตามความเหมาะสม
-- ทดสอบกรณีปกติอย่างน้อย 2 กรณี และกรณีผิดรูปแบบหรือขอบเขตอย่างน้อย 1 กรณี
-- รัน `npx tsc --noEmit` ก่อนส่งงาน
+### ตัวอย่าง TypeScript Error ที่พบบ่อย
 
-## 6. Challenge
+```ts
+type Field = 'fullName' | 'email';
 
-ขยาย Exercise ให้เป็น Feature เล็ก ๆ ที่นำไปใช้ในเว็บแอปได้จริง โดยแยก Domain Logic ออกจาก UI และเพิ่มกรณีทดสอบที่ผู้ใช้จริงอาจพบอย่างน้อย 2 กรณี
+// ❌ Error: Property 'email' is missing in type '{ fullName: string; }' but required in type 'Record<Field, string>'.
+// สาเหตุ: ใช้ Record<Field, string> โดยไม่ครอบด้วย Partial ทำให้ต้องใส่ error ให้ครบทุกช่องตั้งแต่เริ่มต้น
+const brokenErrors: Record<Field, string> = {
+  fullName: 'กรุณากรอกชื่อ',
+};
 
-เขียน README สั้น ๆ ระบุวิธีรัน ตัวอย่าง Input/Output และข้อจำกัดของงาน
+// ✅ แก้ไขด้วย Partial<Record<Field, string>>
+const safeErrors: Partial<Record<Field, string>> = {
+  fullName: 'กรุณากรอกชื่อ',
+};
+console.log(safeErrors);
+```
 
-## 7. Knowledge Check
+## 5. Guided Practice
 
-1. แนวคิดหลักของบทเรียนนี้ช่วยแก้ปัญหาอะไร?
-2. TypeScript ตรวจข้อมูลจริงจาก API หรือ LocalStorage ตอน Runtime ให้โดยอัตโนมัติหรือไม่?
-3. เมื่อ TypeScript แจ้ง Diagnostic ควรตรวจอะไรเป็นอันดับแรก?
-4. เหตุใดจึงไม่ควรใช้ `any` หรือ `@ts-ignore` เพื่อให้ Type Check ผ่าน?
-5. ยกตัวอย่างกรณี Edge Case ที่ควรเพิ่มในการทดสอบ Feature นี้
+1. สร้างไฟล์ `05-validation.ts` ในโฟลเดอร์ `week-07-dom-forms` (แยกจากไฟล์ DOM)
+2. เขียน `validateSignup` ตามตัวอย่างด้านบน
+3. ทดลองเปลี่ยน `Partial<Record<SignupField, string>>` เป็น `Record<SignupField, string>` แล้วรัน `npx tsc --noEmit` เพื่อดู Error
+4. เรียกใช้ `const result = validateSignup(...)` แล้วเช็ก `if (!result.ok)` เพื่อดูว่า TypeScript Narrow ให้เข้าถึง `result.errors` และ `result.data` ได้ถูกต้องอย่างไร
+5. ทดสอบเรียก `validateSignup` ด้วยข้อมูลที่ผิดทุกช่อง ข้อมูลที่ผิดบางช่อง และข้อมูลที่ถูกต้อง
 
-**แนวคำตอบสำหรับผู้เรียน:** อธิบาย Contract ของข้อมูลให้ชัด, ไม่ถือว่า Static Type เป็น Runtime Validation, อ่านตำแหน่งและ Type ที่คาดหวังจาก Diagnostic, แก้สาเหตุแทนการปิด Checker และทดสอบทั้งกรณีปกติ/ผิดรูปแบบ/ขอบเขต
+## 6. Common Mistakes
 
-## 8. Summary
+- เขียน Validation ผูกกับ `document.querySelector` โดยตรง ทำให้ทดสอบ logic แยกไม่ได้
+- ใช้ `Record<Field, string>` แทน `Partial<Record<Field, string>>` ทั้งที่ในความเป็นจริงอาจมี error เพียงบางช่อง
+- ตรวจเฉพาะ `Boolean(age)` โดยไม่เช็ก `Number.isNaN(age)` หรือช่วงตัวเลขที่สมเหตุสมผล
+- ลืม `trim()` ข้อความก่อนเช็กความยาว ทำให้ผู้ใช้กรอกช่องว่าง `"   "` ผ่านการตรวจไปได้
 
-- ใช้ TypeScript Types เพื่อทำให้ Contract ของข้อมูลชัดเจน
-- เขียนโค้ดให้รองรับกรณีที่ข้อมูลอาจไม่เป็นไปตามที่คาด
-- ตรวจ Diagnostic และแก้ที่ต้นเหตุ
-- ทดสอบทั้ง Success Path และ Edge Cases
-- แยก Runtime Validation ออกจาก Static Type Checking
+## 7. Exercises
 
-## เกณฑ์ผ่านบทเรียน
+1. เพิ่มกฎตรวจสอบ `password` (ต้องยาวอย่างน้อย 8 ตัวอักษร) และ `confirmPassword` (ต้องตรงกับ `password`) ลงในฟังก์ชัน `validatePasswordForm`
+2. เขียนฟังก์ชัน `hasFieldError<K extends string>(errors: Partial<Record<K, string>>, field: K): boolean`
 
-Intern ต้องส่ง Exercise ที่ Type Check ผ่าน อธิบาย Type ที่เลือกได้ และแสดงการทดสอบกรณีปกติพร้อม Edge Case อย่างน้อยหนึ่งกรณี
+## 8. Challenge
+
+ออกแบบ Pure Validation Function สำหรับฟอร์มสร้างกิจกรรม (`title`, `startDate`, `maxParticipantsText`) ที่ตรวจสอบ:
+- `title` ไม่ว่างและไม่เกิน 80 ตัวอักษร
+- `startDate` ต้องเป็นวันที่ที่ถูกต้อง (`!Number.isNaN(Date.parse(startDate))`)
+- `maxParticipants` เป็นจำนวนเต็มตั้งแต่ 1 ถึง 500
+- คืนค่าเป็น Discriminated Union `{ ok: true; data: ... } | { ok: false; errors: ... }` และรัน `npx tsc --noEmit` ผ่าน 0 errors
+
+## 9. Quiz
+
+1. เหตุใดจึงควรแยก Validation Rules ออกจากโค้ด DOM?
+   - A. เพื่อให้เขียนโค้ดยาวขึ้น
+   - B. เพื่อให้ง่ายต่อการอ่าน ใช้ซ้ำ และทดสอบด้วย Unit Test โดยไม่ต้องจำลองหน้าเว็บ
+   - C. เพราะ TypeScript ห้ามเขียน `if` ในไฟล์ที่มี `document`
+   - D. เพื่อให้ Browser ข้ามการตรวจสอบฟอร์ม
+
+2. ถ้าต้องการ Object เก็บข้อความ Error เฉพาะบางช่องของฟอร์ม (ช่องที่ผ่านจะไม่มี Key) ควรใช้ Type ใด?
+   - A. `Record<Field, string>`
+   - B. `Partial<Record<Field, string>>`
+   - C. `string[]`
+   - D. `Readonly<Field>`
+
+3. ข้อใดคือประโยชน์ของการคืนค่า `ValidationResult` แบบ `{ ok: true; data: ValidatedData } | { ok: false; errors: FieldErrors }`?
+   - A. เมื่อตรวจ `if (result.ok)` TypeScript จะ Narrow ให้รู้ว่ามี `result.data` ที่ผ่านการตรวจแล้วอย่างแน่นอน
+   - B. ทำให้ไม่ต้องตรวจ `trim()`
+   - C. ใช้แทน `try/catch` ได้ทุกกรณี
+   - D. ทำให้ฟอร์มส่งข้อมูลได้โดยไม่ต้องกดปุ่ม
+
+**เฉลย:** 1-B, 2-B, 3-A
+
+## 10. Summary
+
+การออกแบบ Validation Rules เป็น Pure Function ที่คืนค่าแบบ Discriminated Union ร่วมกับ `Partial<Record<Field, string>>` ช่วยแยก Logic ออกจาก UI ได้สะอาด และทำให้ TypeScript ช่วยยืนยันว่าโค้ดส่วนถัดไปจะได้รับเฉพาะข้อมูลที่ผ่านการตรวจสอบแล้วเท่านั้น
