@@ -1,3 +1,17 @@
+export type CoursePhaseId =
+  | 'foundations'
+  | 'typescript-dom'
+  | 'architecture-design'
+  | 'api-production';
+
+export interface CoursePhase {
+  id: CoursePhaseId;
+  number: number;
+  title: string;
+  weekRange: string;
+  description: string;
+}
+
 export interface LessonSummary {
   slug: string;
   title: string;
@@ -7,6 +21,7 @@ export interface LessonSummary {
 
 export interface CourseModule {
   number: number;
+  phase: CoursePhaseId;
   slug: string;
   title: string;
   description: string;
@@ -15,6 +30,37 @@ export interface CourseModule {
   outcomes: string[];
   lessons: LessonSummary[];
 }
+
+export const coursePhases: CoursePhase[] = [
+  {
+    id: 'foundations',
+    number: 1,
+    title: 'Phase 1: Web Foundations — HTML & CSS',
+    weekRange: 'สัปดาห์ที่ 1–3',
+    description: 'วางพื้นฐาน Semantic HTML, Box Model, Sizing, Typography, Flexbox, Grid และ Mobile-first Responsive Design ก่อนเข้าสู่ TypeScript',
+  },
+  {
+    id: 'typescript-dom',
+    number: 2,
+    title: 'Phase 2: TypeScript Core & Browser DOM',
+    weekRange: 'สัปดาห์ที่ 4–7',
+    description: 'เชื่อม JavaScript สู่ TypeScript Strict Mode, ระบบ Type, Generics และการจัดการ DOM, Events และ Forms อย่างปลอดภัย',
+  },
+  {
+    id: 'architecture-design',
+    number: 3,
+    title: 'Phase 3: Architecture, Design System & Tailwind CSS',
+    weekRange: 'สัปดาห์ที่ 8–10',
+    description: 'จัดโครงสร้างโมดูล ออกแบบ Design Tokens และ CSS Architecture แล้วต่อยอดสู่ Component Patterns ด้วย Tailwind CSS',
+  },
+  {
+    id: 'api-production',
+    number: 4,
+    title: 'Phase 4: Async API, Quality & Production Capstone',
+    weekRange: 'สัปดาห์ที่ 11–12',
+    description: 'ทำงานกับ Async/REST API, Runtime Validation, State/Persistence, Unit Testing, Quality Gate และส่งมอบ Capstone Project',
+  },
+];
 
 const lesson = (
   slug: string,
@@ -25,6 +71,7 @@ const lesson = (
 
 const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
   {
+    phase: 'foundations',
     slug: 'html-css-foundations',
     title: 'HTML & CSS Foundations',
     description: 'ทบทวนโครงสร้าง HTML และเริ่ม CSS จากพื้นฐาน ตั้งแต่ selectors, specificity, cascade และ inheritance',
@@ -43,6 +90,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'foundations',
     slug: 'css-styling-box-model',
     title: 'CSS Styling & Box Model',
     description: 'เข้าใจขนาดกล่อง ระยะห่าง หน่วย CSS และ typography',
@@ -59,6 +107,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'foundations',
     slug: 'css-layout-responsive',
     title: 'CSS Layout & Responsive Design',
     description: 'สร้าง layout ด้วย Flexbox และ Grid พร้อมออกแบบ mobile-first',
@@ -75,6 +124,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'typescript-dom',
     slug: 'javascript-to-typescript',
     title: 'JavaScript Review & TypeScript Introduction',
     description: 'เชื่อม JavaScript เดิมเข้ากับ TypeScript เข้าใจ Type Checker และ workflow',
@@ -94,6 +144,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'typescript-dom',
     slug: 'type-system-fundamentals',
     title: 'Type System Fundamentals',
     description: 'Primitive, Literal, Array, Object, Union Types และ Type Narrowing',
@@ -110,6 +161,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'typescript-dom',
     slug: 'functions-and-advanced-types',
     title: 'Functions & Advanced Types',
     description: 'Function Types, Interface, Type Alias, Generics และ Utility Types',
@@ -126,6 +178,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'typescript-dom',
     slug: 'dom-events-forms',
     title: 'DOM, Events & Forms',
     description: 'เลือก DOM Types, จัดการ Events, สร้าง UI และตรวจสอบ Form data',
@@ -146,6 +199,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'architecture-design',
     slug: 'modules-and-component-architecture',
     title: 'Modules & Component Architecture',
     description: 'จัดโครงสร้างโปรเจกต์ด้วย ES Modules แยกความรับผิดชอบและ component boundaries',
@@ -162,6 +216,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'architecture-design',
     slug: 'design-system-fundamentals',
     title: 'Design System Fundamentals',
     description: 'วางหลักการออกแบบ สร้าง Design Tokens และจัดระเบียบ CSS architecture',
@@ -178,6 +233,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'architecture-design',
     slug: 'component-library-tailwind',
     title: 'Component Library & Tailwind CSS',
     description: 'นำ CSS ที่เข้าใจแล้วมาใช้กับ Tailwind สร้าง component patterns และ responsive UI',
@@ -195,6 +251,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'api-production',
     slug: 'api-quality-security',
     title: 'API, Quality & Security',
     description: 'ทำงาน asynchronous เชื่อม REST API ตรวจข้อมูล ทดสอบและ debug แอปพลิเคชัน',
@@ -218,6 +275,7 @@ const modules: Array<Omit<CourseModule, 'number' | 'duration'>> = [
     ],
   },
   {
+    phase: 'api-production',
     slug: 'production-and-capstone',
     title: 'Production & Capstone',
     description: 'ตรวจคุณภาพ สร้าง production build เตรียม deployment และส่งมอบ Capstone Project',

@@ -8,15 +8,15 @@ const lessonFiles = import.meta.glob<string>('../../content/lessons/*.md', {
   eager: true,
 });
 
-/** Wrap quiz answer text after "เฉลย:" so it stays hidden until hovered or focused. */
+/** Wrap quiz answer text after "เฉลย:" / "แนวคำตอบสำหรับผู้เรียน:" so it stays hidden until hovered or focused. */
 export function hideQuizAnswers(html: string): string {
   return html
     .replace(
-      /<p><strong>(เฉลย(?:สำหรับผู้เรียน)?:)<\/strong>\s*([\s\S]+?)<\/p>/g,
+      /<p><strong>((?:เฉลย(?:สำหรับผู้เรียน)?|แนวคำตอบสำหรับผู้เรียน):)<\/strong>\s*([\s\S]+?)<\/p>/g,
       '<p><span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>$1</strong> $2</span></p>',
     )
     .replace(
-      /(<li>(?:(?!<\/?li\b)[\s\S])*?)(?:<strong>)?(เฉลย(?:สำหรับผู้เรียน)?:)(?:<\/strong>)?\s*([\s\S]+?)(<\/li>)/g,
+      /(<li>(?:(?!<\/?li\b)[\s\S])*?)(?:<strong>)?((?:เฉลย(?:สำหรับผู้เรียน)?|แนวคำตอบสำหรับผู้เรียน):)(?:<\/strong>)?\s*([\s\S]+?)(<\/li>)/g,
       '$1<span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>$2</strong> $3</span>$4',
     );
 }

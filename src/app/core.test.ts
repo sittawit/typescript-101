@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { enhanceResponsiveTables, hideQuizAnswers } from '../features/lessons/lesson-detail';
-import { courseModules, findLesson, findModuleBySlug } from '../features/modules/module-data';
+import { courseModules, coursePhases, findLesson, findModuleBySlug } from '../features/modules/module-data';
 import { renderModuleList } from '../features/modules/module-list';
 
 describe('TypeScript 101 curriculum integrity', () => {
@@ -37,10 +37,20 @@ describe('TypeScript 101 curriculum integrity', () => {
     expect(findLesson('unknown-lesson')).toBeUndefined();
   });
 
-  it('renders the 12-week duration badge in the module list', () => {
+  it('groups all 12 modules into 4 sequential phases and renders them', () => {
+    expect(coursePhases).toHaveLength(4);
+    const phaseIds = new Set(coursePhases.map((phase) => phase.id));
+
+    for (const courseModule of courseModules) {
+      expect(phaseIds.has(courseModule.phase)).toBe(true);
+    }
+
     const html = renderModuleList();
     expect(html).toContain('12 สัปดาห์');
     expect(html).not.toContain('8–12 สัปดาห์');
+    for (const phase of coursePhases) {
+      expect(html).toContain(phase.title);
+    }
   });
 });
 
@@ -49,6 +59,7 @@ describe('hideQuizAnswers', () => {
     const input = [
       '<p><strong>เฉลย:</strong> 1-A, 2-B, 3-C</p>',
       '<p><strong>เฉลยสำหรับผู้เรียน:</strong> 1) B, 2) C</p>',
+      '<p><strong>แนวคำตอบสำหรับผู้เรียน:</strong> อธิบาย Contract ของข้อมูล</p>',
       '<li>border-box รวมอะไร? เฉลย: content, <code>padding</code> และ border</li>',
     ].join('\n');
 
@@ -56,6 +67,7 @@ describe('hideQuizAnswers', () => {
 
     expect(output).toContain('<p><span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>เฉลย:</strong> 1-A, 2-B, 3-C</span></p>');
     expect(output).toContain('<p><span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>เฉลยสำหรับผู้เรียน:</strong> 1) B, 2) C</span></p>');
+    expect(output).toContain('<p><span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>แนวคำตอบสำหรับผู้เรียน:</strong> อธิบาย Contract ของข้อมูล</span></p>');
     expect(output).toContain('<li>border-box รวมอะไร? <span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>เฉลย:</strong> content, <code>padding</code> และ border</span></li>');
   });
 });
