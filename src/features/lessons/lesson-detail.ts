@@ -8,6 +8,45 @@ const lessonFiles = import.meta.glob<string>('../../content/lessons/*.md', {
   eager: true,
 });
 
+/** Wrap quiz answer text after "เฉลย:" so it stays hidden until hovered or focused. */
+export function hideQuizAnswers(html: string): string {
+  return html
+    .replace(
+      /<p><strong>(เฉลย(?:สำหรับผู้เรียน)?:)<\/strong>\s*([\s\S]+?)<\/p>/g,
+      '<p><span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>$1</strong> $2</span></p>',
+    )
+    .replace(
+      /(<li>(?:(?!<\/?li\b)[\s\S])*?)(?:<strong>)?(เฉลย(?:สำหรับผู้เรียน)?:)(?:<\/strong>)?\s*([\s\S]+?)(<\/li>)/g,
+      '$1<span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>$2</strong> $3</span>$4',
+    );
+}
+
+/** Attach header labels to table cells so mobile viewports can stack rows without horizontal scrollbars. */
+export function enhanceResponsiveTables(html: string): string {
+  if (!html.includes('<table')) return html;
+
+  const template = document.createElement('template');
+  template.innerHTML = html;
+
+  for (const table of template.content.querySelectorAll('table')) {
+    const headers = Array.from(table.querySelectorAll('thead th')).map(
+      (th) => th.textContent?.trim() ?? '',
+    );
+    if (headers.length === 0) continue;
+
+    for (const row of table.querySelectorAll('tbody tr')) {
+      row.querySelectorAll('td').forEach((cell, index) => {
+        const label = headers[index];
+        if (label) {
+          cell.setAttribute('data-label', label);
+        }
+      });
+    }
+  }
+
+  return template.innerHTML;
+}
+
 export function renderLessonDetail(slug: string): string {
   const result = findLesson(slug);
 
@@ -34,7 +73,9 @@ export function renderLessonDetail(slug: string): string {
     `;
   }
 
-  const html = DOMPurify.sanitize(marked.parse(markdown, { async: false }));
+  const html = enhanceResponsiveTables(
+    hideQuizAnswers(DOMPurify.sanitize(marked.parse(markdown, { async: false }))),
+  );
   const previous = courseModule.lessons[index - 1];
   const next = courseModule.lessons[index + 1];
   const lessonLinks = courseModule.lessons.map((item, itemIndex) => `

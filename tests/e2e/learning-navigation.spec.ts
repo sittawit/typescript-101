@@ -179,3 +179,26 @@ test('local fonts load without requesting Google Fonts', async ({ page }) => {
   expect(appliedFonts.code).toContain('JetBrains Mono Variable');
   expect(externalFontRequests).toHaveLength(0);
 });
+
+test('lesson tables stack as cards on mobile without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/#/lessons/02-01-css-box-model');
+
+  const tableMetrics = await page.evaluate(() => {
+    const table = document.querySelector('.prose-learning table');
+    const firstCell = document.querySelector('.prose-learning tbody td');
+    if (!table || !firstCell) return null;
+    return {
+      cellDisplay: getComputedStyle(firstCell).display,
+      dataLabel: firstCell.getAttribute('data-label'),
+      tableScrollOverflow: table.scrollWidth > table.clientWidth,
+      pageScrollOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    };
+  });
+
+  expect(tableMetrics).not.toBeNull();
+  expect(tableMetrics!.cellDisplay).toBe('block');
+  expect(tableMetrics!.dataLabel).toBe('Property');
+  expect(tableMetrics!.tableScrollOverflow).toBe(false);
+  expect(tableMetrics!.pageScrollOverflow).toBe(false);
+});

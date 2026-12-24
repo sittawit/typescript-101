@@ -32,8 +32,88 @@
   .prose-learning pre code { display: block; min-width: max-content; font-family: var(--font-mono); font-size: inherit; font-weight: inherit; font-variant-ligatures: inherit; font-feature-settings: inherit; }
   .prose-learning :not(pre) > code { border-radius: 0.3rem; background: var(--color-brand-50); color: var(--color-brand-700); padding: 0.12rem 0.35rem; font-family: var(--font-mono); font-size: 0.88em; }
   .prose-learning hr { border: 0; border-top: 1px solid var(--color-line); margin: 2rem 0; }
-  .prose-learning table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; }
+  .prose-learning table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+  }
+
   .prose-learning th,
-  .prose-learning td { border: 1px solid var(--color-line); padding: 0.65rem 0.8rem; text-align: left; }
-  .prose-learning th { background: var(--color-canvas); color: var(--color-ink-950); }
+  .prose-learning td {
+    border: 1px solid var(--color-line);
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  .prose-learning th {
+    background: var(--color-canvas);
+    color: var(--color-ink-950);
+    font-weight: 700;
+  }
+
+  @media (max-width: 639px) {
+    .prose-learning table,
+    .prose-learning tbody,
+    .prose-learning tr,
+    .prose-learning td {
+      display: block;
+      width: 100%;
+    }
+
+    .prose-learning thead {
+      display: none;
+    }
+
+    .prose-learning tr {
+      border: 1px solid var(--color-line);
+      border-radius: 0.75rem;
+      background: var(--color-surface);
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .prose-learning tr:last-child {
+      margin-bottom: 0;
+    }
+
+    .prose-learning td {
+      border: 0;
+      padding: 0.45rem 0;
+    }
+
+    .prose-learning td + td {
+      border-top: 1px dashed var(--color-line);
+    }
+
+    .prose-learning td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--color-muted);
+      margin-bottom: 0.2rem;
+    }
+  }
+  .prose-learning .quiz-answer {
+    border-radius: 0.35rem;
+    background-color: var(--color-surface);
+    color: var(--color-surface);
+    padding: 0.1rem 0.45rem;
+    cursor: help;
+    user-select: none;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .prose-learning .quiz-answer:not(:hover):not(:focus-visible) strong,
+  .prose-learning .quiz-answer:not(:hover):not(:focus-visible) code {
+    background-color: transparent;
+    color: inherit;
+  }
+  .prose-learning .quiz-answer:hover,
+  .prose-learning .quiz-answer:focus-visible {
+    background-color: var(--color-brand-50);
+    color: var(--color-ink-950);
+    user-select: text;
+  }
 }

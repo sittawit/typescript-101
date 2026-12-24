@@ -1,7 +1,77 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { enhanceResponsiveTables, hideQuizAnswers } from '../features/lessons/lesson-detail';
+import { courseModules, findLesson, findModuleBySlug } from '../features/modules/module-data';
+import { renderModuleList } from '../features/modules/module-list';
 
-describe('TypeScript 101 foundation', () => {
-  it('runs the unit test environment', () => {
-    expect(true).toBe(true);
+describe('TypeScript 101 curriculum integrity', () => {
+  it('defines 12 available modules with unique slugs and matching lesson markdown files', () => {
+    expect(courseModules).toHaveLength(12);
+
+    const lessonsDir = path.resolve(process.cwd(), 'src/content/lessons');
+    const seenModuleSlugs = new Set<string>();
+    const seenLessonSlugs = new Set<string>();
+
+    for (const courseModule of courseModules) {
+      expect(courseModule.status).toBe('available');
+      expect(seenModuleSlugs.has(courseModule.slug)).toBe(false);
+      seenModuleSlugs.add(courseModule.slug);
+
+      for (const lesson of courseModule.lessons) {
+        expect(seenLessonSlugs.has(lesson.slug)).toBe(false);
+        seenLessonSlugs.add(lesson.slug);
+        const markdownPath = path.join(lessonsDir, `${lesson.slug}.md`);
+        expect(fs.existsSync(markdownPath)).toBe(true);
+      }
+    }
+  });
+
+  it('finds modules and lessons by slug and returns undefined for unknown slugs', () => {
+    expect(findModuleBySlug('html-css-foundations')?.number).toBe(1);
+    expect(findModuleBySlug('does-not-exist')).toBeUndefined();
+
+    const foundLesson = findLesson('01-01-html-structure');
+    expect(foundLesson?.courseModule.slug).toBe('html-css-foundations');
+    expect(foundLesson?.index).toBe(0);
+    expect(findLesson('unknown-lesson')).toBeUndefined();
+  });
+
+  it('renders the 12-week duration badge in the module list', () => {
+    const html = renderModuleList();
+    expect(html).toContain('12 สัปดาห์');
+    expect(html).not.toContain('8–12 สัปดาห์');
+  });
+});
+
+describe('hideQuizAnswers', () => {
+  it('wraps standalone paragraph answers and inline list answers in quiz-answer spans', () => {
+    const input = [
+      '<p><strong>เฉลย:</strong> 1-A, 2-B, 3-C</p>',
+      '<p><strong>เฉลยสำหรับผู้เรียน:</strong> 1) B, 2) C</p>',
+      '<li>border-box รวมอะไร? เฉลย: content, <code>padding</code> และ border</li>',
+    ].join('\n');
+
+    const output = hideQuizAnswers(input);
+
+    expect(output).toContain('<p><span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>เฉลย:</strong> 1-A, 2-B, 3-C</span></p>');
+    expect(output).toContain('<p><span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>เฉลยสำหรับผู้เรียน:</strong> 1) B, 2) C</span></p>');
+    expect(output).toContain('<li>border-box รวมอะไร? <span class="quiz-answer" tabindex="0" title="ชี้เพื่อดูเฉลย"><strong>เฉลย:</strong> content, <code>padding</code> และ border</span></li>');
+  });
+});
+
+describe('enhanceResponsiveTables', () => {
+  it('adds data-label attributes from table headers to body cells', () => {
+    const input = [
+      '<table>',
+      '<thead><tr><th>Property</th><th>ตำแหน่ง</th></tr></thead>',
+      '<tbody><tr><td><code>padding</code></td><td>ภายในเส้นขอบ</td></tr></tbody>',
+      '</table>',
+    ].join('');
+
+    const output = enhanceResponsiveTables(input);
+
+    expect(output).toContain('<td data-label="Property"><code>padding</code></td>');
+    expect(output).toContain('<td data-label="ตำแหน่ง">ภายในเส้นขอบ</td>');
   });
 });

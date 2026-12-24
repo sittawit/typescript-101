@@ -11,7 +11,7 @@ export function renderModuleList(): string {
         <p class="mt-4 text-base leading-8 text-muted">เรียนเป็นลำดับ 12 สัปดาห์ ตั้งแต่ HTML/CSS พื้นฐาน ไปจนถึง TypeScript, Design System, Tailwind, API, Testing และ Capstone ใน VS Code</p>
         <div class="mt-6 flex flex-wrap gap-3 text-sm">
           <span class="rounded-full bg-brand-50 px-3 py-1.5 font-medium text-brand-700">12 Modules</span>
-          <span class="rounded-full bg-canvas px-3 py-1.5 font-medium text-ink-800">8–12 สัปดาห์</span>
+          <span class="rounded-full bg-canvas px-3 py-1.5 font-medium text-ink-800">12 สัปดาห์</span>
           <span class="rounded-full bg-canvas px-3 py-1.5 font-medium text-ink-800">${availableCount} Module พร้อมเรียน</span>
         </div>
       </div>
