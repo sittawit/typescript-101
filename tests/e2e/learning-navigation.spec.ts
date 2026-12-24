@@ -202,3 +202,12 @@ test('lesson tables stack as cards on mobile without horizontal overflow', async
   expect(tableMetrics!.tableScrollOverflow).toBe(false);
   expect(tableMetrics!.pageScrollOverflow).toBe(false);
 });
+
+test('scroll progress bar reaches 100% when scrolled to the bottom of a lesson', async ({ page }) => {
+  await page.goto('/#/lessons/01-01-html-structure');
+  const track = page.locator('[data-scroll-progress-track]');
+  await expect(track).toHaveAttribute('aria-valuenow', '0');
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(track).toHaveAttribute('aria-valuenow', '100');
+});

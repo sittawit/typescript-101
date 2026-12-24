@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('home page presents the course and a path into Week 01', async ({ page }) => {
+test('home page presents the course and a path into Phase 1', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/TypeScript 101/);
   await expect(page.getByRole('heading', { name: /เริ่มจาก HTML & CSS/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'เริ่มเรียนสัปดาห์ที่ 1' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /เข้าสู่สัปดาห์ที่ 1/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'เริ่มเรียน Phase 1' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /เข้าสู่ Phase 1/ })).toBeVisible();
 });
 
 test('home page fits a mobile viewport without horizontal overflow', async ({ page }) => {

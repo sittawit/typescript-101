@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { calculateScrollProgress } from './scroll-progress';
+import { applyTheme, getStoredTheme, setTheme } from './theme';
+import { renderBadge, renderButtonLink, renderCard, renderEmptyState } from './ui/components';
 import { enhanceResponsiveTables, hideQuizAnswers } from '../features/lessons/lesson-detail';
 import { courseModules, coursePhases, findLesson, findModuleBySlug } from '../features/modules/module-data';
 import { renderModuleList } from '../features/modules/module-list';
@@ -85,5 +88,47 @@ describe('enhanceResponsiveTables', () => {
 
     expect(output).toContain('<td data-label="Property"><code>padding</code></td>');
     expect(output).toContain('<td data-label="ตำแหน่ง">ภายในเส้นขอบ</td>');
+  });
+});
+
+describe('design system UI primitives and theme', () => {
+  it('renders shared button, badge, card, and empty-state components', () => {
+    const buttonHtml = renderButtonLink({ href: '/modules', label: 'เริ่มเรียน', variant: 'primary' });
+    const badgeHtml = renderBadge({ label: 'พร้อมเรียน', tone: 'success' });
+    const cardHtml = renderCard({ tag: 'a', href: '/modules', interactive: true, content: 'เนื้อหาการ์ด' });
+    const emptyHtml = renderEmptyState({
+      title: 'ไม่พบข้อมูล',
+      description: 'ลองใหม่อีกครั้ง',
+      href: '/',
+      linkText: 'กลับหน้าแรก',
+    });
+
+    expect(buttonHtml).toContain('href="/modules"');
+    expect(buttonHtml).toContain('bg-brand-600');
+    expect(badgeHtml).toContain('bg-success-50');
+    expect(cardHtml).toContain('<a href="/modules"');
+    expect(cardHtml).toContain('bg-surface');
+    expect(emptyHtml).toContain('ไม่พบข้อมูล');
+    expect(emptyHtml).toContain('กลับหน้าแรก');
+  });
+
+  it('persists and applies light/dark theme mode on documentElement', () => {
+    window.localStorage.clear();
+    expect(getStoredTheme()).toBe('light');
+
+    setTheme('dark');
+    expect(getStoredTheme()).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+
+    applyTheme('light');
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+  });
+
+  it('calculates clamped scroll progress percentages excluding footer height', () => {
+    expect(calculateScrollProgress(0, 800, 900)).toBe(0);
+    expect(calculateScrollProgress(0, 2000, 1000)).toBe(0);
+    expect(calculateScrollProgress(500, 2000, 1000)).toBe(50);
+    expect(calculateScrollProgress(1200, 2000, 1000)).toBe(100);
+    expect(calculateScrollProgress(800, 2000, 1000, 200)).toBe(100);
   });
 });

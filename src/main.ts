@@ -3,6 +3,8 @@ import './styles/base.css';
 import './styles/learning-content.css';
 import { renderApp } from './app/render';
 import { navigate } from './app/router/router';
+import { updateScrollProgress } from './app/scroll-progress';
+import { applyTheme, getStoredTheme, setTheme } from './app/theme';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 
@@ -31,6 +33,22 @@ function handleNavigation(event: MouseEvent): void {
   if (targetPath !== currentPath) navigate(targetPath);
 }
 
+function handleThemeToggle(event: MouseEvent): void {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const button = target.closest<HTMLButtonElement>('button[data-theme-toggle]');
+  const nextTheme = button?.dataset.themeToggle;
+  if (nextTheme !== 'light' && nextTheme !== 'dark') return;
+
+  setTheme(nextTheme);
+  if (app) renderApp(app);
+}
+
+applyTheme(getStoredTheme());
 document.addEventListener('click', handleNavigation);
+document.addEventListener('click', handleThemeToggle);
+window.addEventListener('scroll', updateScrollProgress, { passive: true });
+window.addEventListener('resize', updateScrollProgress, { passive: true });
 window.addEventListener('hashchange', () => renderApp(app));
 renderApp(app);

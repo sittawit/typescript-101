@@ -1,14 +1,17 @@
 import { courseModules, coursePhases, type CourseModule } from './module-data';
+import { renderBadge, renderCard } from '../../app/ui/components';
 
 function renderModuleCard(courseModule: CourseModule): string {
   const isAvailable = courseModule.status === 'available';
   const href = `/modules/${courseModule.slug}`;
 
-  return `
-    <article class="flex h-full flex-col rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
+  return renderCard({
+    interactive: true,
+    className: 'flex h-full flex-col p-5 shadow-sm hover:-translate-y-0.5 sm:p-6',
+    content: `
       <div class="flex items-center justify-between gap-3">
         <span class="font-mono text-sm font-semibold text-brand-600">WEEK ${String(courseModule.number).padStart(2, '0')}</span>
-        <span class="rounded-full px-3 py-1 text-xs font-semibold ${isAvailable ? 'bg-success-50 text-success' : 'bg-canvas text-muted'}">${isAvailable ? 'พร้อมเรียน' : 'เร็ว ๆ นี้'}</span>
+        ${renderBadge({ label: isAvailable ? 'พร้อมเรียน' : 'เร็ว ๆ นี้', tone: isAvailable ? 'success' : 'neutral' })}
       </div>
       <h3 class="mt-4 text-xl font-semibold text-ink-950">${courseModule.title}</h3>
       <p class="mt-2 flex-1 text-sm leading-7 text-muted">${courseModule.description}</p>
@@ -18,8 +21,8 @@ function renderModuleCard(courseModule: CourseModule): string {
           ? `<a href="${href}" class="font-semibold text-brand-600 hover:text-brand-700">เข้าสู่บทเรียน <span aria-hidden="true">→</span></a>`
           : '<span class="font-medium text-muted">ยังไม่เปิดเนื้อหา</span>'}
       </div>
-    </article>
-  `;
+    `,
+  });
 }
 
 export function renderModuleList(): string {
